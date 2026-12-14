@@ -1,0 +1,11 @@
+source_id,language,reference_date,organization,role,scope,indicator,value,unit,attributed_to,count_as_independent_estimate,qualification_ja,url
+CN01,zh-CN,2026-08-30,上海社会科学院国际问题研究所,署名論考・研究所再掲,JP 8→1%,総合CPIへの直接影響,-1.5,percent,DIR20260609,no,円安による原料・燃料の輸入価格上昇と人件費・物流費が値下げに影響する仮説。CPIは大和総研引用,https://iir.sass.org.cn/2026/0830/c443a590232/page.htm
+CN02,zh-CN,2026-08-30,上海社会科学院国际问题研究所,署名論考・研究所再掲,JP 8→1%,年間減収規模,4.4,trillion_JPY,DIR20260609,no,大和総研の試算を参照。政府決定値ではない,https://iir.sass.org.cn/2026/0830/c443a590232/page.htm
+DIR20260609,ja,2026-06-09,大和総研,原推計・図表1,JP 8→1%,年間減収規模,4.4,trillion_JPY,財務省0%案×7/8,one_model,0%案約5兆の7/8。限界消費性向0.1で消費約0.4兆・輸入誘発等調整後のGDPは約0.3兆。いずれも年4.4兆と加算しない,https://www.dir.co.jp/report/research/economics/japan/20260609_025816.pdf#page=3
+CN03,zh-CN,2026-09-16,南开大学日本研究院,研究者取材・大学再掲,JP 8→1%,年減収,4.3,trillion_JPY,张玉来,no,地方分約1.6兆を全体に足さない。地方補塡や交付税と区別する,https://news.nankai.edu.cn/mtnk/system/2026/09/16/030074257.shtml
+CN04,zh-CN,2026-10-19,南开大学日本研究院,研究者署名寄稿・大学再掲,JP 8→1%,2年概数,10,trillion_JPY,张玉来,no,内訳・対象範囲不明。年4.3兆×2とは未整合。小売への不完全転嫁と社保財源や金利負担の論点,https://news.nankai.edu.cn/mtnk/system/2026/10/19/030074932.shtml
+CN05,zh-CN,2026-08-06,中国社会科学院日本研究所,CCTVの研究者取材・中新網転載,JP 8→1%,定性コメント,,,孟明铭,no,財源の不安定さや円安・復税時の政治的費用。研究所自体の統計ではない,https://www.chinanews.com/gj/2026/08-06/10672878.shtml
+CN06,zh-CN,2026-12-01,中金公司研究部,証券リサーチ11/24報告の抄録・新浪再掲,JP 2027-04開始案,コアCPIの押し下げ,1,pp,JCER20260915,no,実質消費の下支えは執筆者の見立て。CPIは日本経済研究センターの引用で直接検証未了,https://finance.sina.com.cn/stock/stockzmt/2026-12-01/doc-inkaqrkn3087511.shtml
+CN07,zh-CN,2026-08-24,华泰证券研究所,証券リサーチ・新浪再掲,JP 税率不明,年減収概数,4.4,trillion_JPY,華泰証券研究所,no,長期金利へのリスク。数値の独立推計・税率の明記を確認できず,https://finance.sina.com.cn/stock/stockzmt/2026-08-24/doc-inipkkzy2050070.shtml
+CN08,zh-CN,2026-08-14,国家税务总局江苏省税务局,税務当局掲載の解説,CN 增值税 一般課税,店内調理・自店加工品の持ち帰り,6,percent,中国税務報,not_estimate,仕入品の単純再販売は別区分。例は米・大豆油9%・即席麺とヨーグルト13%。日本と異なり同じ調理品で店内と持ち帰りの差がない,https://jiangsu.chinatax.gov.cn/art/2026/8/14/art_22325_1772373.html
+CN09,zh-CN,2026-11-27,国家税务总局广西壮族自治区税务局,税務当局Q&A,CN 增值税,一定の鮮肉・卵の卸小売免税,,,財政部・税務総局2026年第10号,not_estimate,別計上を要す。継続確認は2027年末まで。免税を0%課税や1%課税と同一視しない,https://guangxi.chinatax.gov.cn/nsfw/nszx/rdwd/202611/t20261127_443933.html
