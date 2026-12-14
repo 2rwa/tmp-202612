@@ -1,0 +1,11 @@
+period,url,bytes,sha256,rows,status,error
+2026-01,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-August-2026/Exports/Jan_2026_Exports_HS10_by_Country.csv,,,,failed,2026-01.csv
+2026-02,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-August-2026/Exports/Feb_2026_Exports_HS10_by_Country.csv,,,,failed,2026-02.csv
+2026-03,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-August-2026/Exports/Mar_2026_Exports_HS10_by_Country.csv,,,,failed,2026-03.csv
+2026-04,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-August-2026/Exports/Apr_2026_Exports_HS10_by_Country.csv,,,,failed,2026-04.csv
+2026-05,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-August-2026/Exports/May_2026_Exports_HS10_by_Country.csv,4351868,80ee38b09db7a79de3a6e302d7f24e8e7bff7ee9ad8e947d570eb9f921e267e3,182,ok,
+2026-06,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-September-2026/Exports/Jun_2026_Exports_HS10_by_Country.csv,4557012,1f18d43bae8850e0824d2ea4eee2c89e7aedc551c71e1e4edbd52e8583dfb31d,193,ok,
+2026-07,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-October-2026/Jul_2026_Exports_HS10_by_Country.csv,4811421,cd969ff34e6b064ab1ffa375ff31f4a9574e8d628e93fe093e093607b49df617,170,ok,
+2026-08,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-October-2026/Aug_2026_Exports_HS10_by_Country.csv,4878182,76452f754dda73eec83425577efc197feabbe5b0ab4394519cbe02117ed82914,173,ok,
+2026-09,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-October-2026/Sep_2026_Exports_HS10_by_Country.csv,4807229,67eb3c913f50dcc2ff8e87851d6a839a2e06015ca15c1bca5c44d5a7371a620a,163,ok,
+2026-10,https://www.stats.govt.nz/assets/Large-datasets/OMT-datasets/OMT-datasets-October-2026/Oct_2026_Exports_HS10_by_Country.csv,4997567,4cd3be7a72329f267882bda0eba4837d25aee3fd48df95840aea342bfdf8a320,150,ok,

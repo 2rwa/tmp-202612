@@ -1,0 +1,5 @@
+table,url,file,bytes,sha256,months
+selected-series,https://web02.mof.gov.tw/njswww/webMain.aspx?sys=220&ym=11301&ymt=11510&kind=21&type=1&funid=i9203&cycle=41&outmode=2&compmode=00&outkind=1&fld5=1&cod00=1&cod01=1,selected.csv,1327,318b419fd9fb4fb8bf65430938a80f2a42ed1377fd1ccc1d6321dcee1a99f5f4,34
+open_28538,https://web02.mof.gov.tw/njswww/webMain.aspx?codspc0=0%2C20%2C&compmode=00&cycle=41&fld3=1&funid=op8201&kind=21&outkind=12&outmode=12&sys=220&type=4&utf=1&ym=9000,open28538.csv,46029,f7989e38fc2cc8b213e4b2295112d042d433415b615addbdb0cb58d334a83e40,311
+classification,https://service.mof.gov.tw/public/Data/statistic/trade/monthly/%E5%87%BA%E5%8F%A3%E4%B8%BB%E8%A6%81%E8%B2%A8%E5%93%8120230707.ods,mapping-principal.ods,19675,7a49dfb76e4647f3024a147370c219c27b5e0f3e2dd28e9205a36da9df21a3bb,
+classification,https://service.mof.gov.tw/public/Data/statistic/trade/monthly/%E5%87%BA%E5%8F%A3%E8%B2%A8%E5%93%81%E7%B4%B0%E5%88%86%E9%A1%9E20230707.ods,mapping-detail.ods,24086,0347ee15714eabd10219520ffabea1048f089ec4dfd6bbba0483fdb89952eb10,
