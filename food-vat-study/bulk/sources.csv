@@ -1,0 +1,29 @@
+id,sector,period,kind,url,description
+d51ma,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d51ma.csv,財務省 貿易統計 主要商品別 月別 exports d51ma
+d52ma001,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma001.csv,財務省 貿易統計 主要商品別 月別 exports d52ma001
+d52ma002,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma002.csv,財務省 貿易統計 主要商品別 月別 exports d52ma002
+d52ma003,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma003.csv,財務省 貿易統計 主要商品別 月別 exports d52ma003
+d52ma004,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma004.csv,財務省 貿易統計 主要商品別 月別 exports d52ma004
+d52ma005,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma005.csv,財務省 貿易統計 主要商品別 月別 exports d52ma005
+d52ma006,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma006.csv,財務省 貿易統計 主要商品別 月別 exports d52ma006
+d52ma007,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma007.csv,財務省 貿易統計 主要商品別 月別 exports d52ma007
+d52ma008,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma008.csv,財務省 貿易統計 主要商品別 月別 exports d52ma008
+d61ma,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d61ma.csv,財務省 貿易統計 主要商品別 月別 imports d61ma
+d62ma001,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma001.csv,財務省 貿易統計 主要商品別 月別 imports d62ma001
+d62ma002,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma002.csv,財務省 貿易統計 主要商品別 月別 imports d62ma002
+d62ma003,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma003.csv,財務省 貿易統計 主要商品別 月別 imports d62ma003
+d62ma004,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma004.csv,財務省 貿易統計 主要商品別 月別 imports d62ma004
+d62ma005,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma005.csv,財務省 貿易統計 主要商品別 月別 imports d62ma005
+d62ma006,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma006.csv,財務省 貿易統計 主要商品別 月別 imports d62ma006
+d62ma007,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma007.csv,財務省 貿易統計 主要商品別 月別 imports d62ma007
+d62ma008,trade_monthly,see-source,csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma008.csv,財務省 貿易統計 主要商品別 月別 imports d62ma008
+zmi2020aa,cpi,2020-base,csv,https://www.stat.go.jp/data/cpi/2020/csv/zmi2020aa.csv,総務省 消費者物価指数 中分類・品目別
+tmi2025aa,cpi,2025-base,csv,https://www.stat.go.jp/data/cpi/2025/csv/tmi2025aa.csv,総務省 消費者物価指数 中分類・品目別
+zmi2025aa,cpi,2025-base,csv,https://www.stat.go.jp/data/cpi/2025/csv/zmi2025aa.csv,総務省 消費者物価指数 中分類・品目別
+000040040991,official_tables,2021,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040040991&fileKind=0,全国貨物純流動調査 品類品目・代表輸送機関 重量
+000040040992,official_tables,2021,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040040992&fileKind=0,全国貨物純流動調査 品類品目・代表輸送機関 件数
+000040419961,official_tables,2020-base,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040419961&fileKind=0,農林水産省 農業物価指数 月次
+000040409548,official_tables,2025,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409548&fileKind=0,総務省 家計調査 年次
+000040409804,official_tables,2025,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409804&fileKind=0,総務省 家計調査 年次
+000040409811,official_tables,2025,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409811&fileKind=0,総務省 家計調査 年次
+000040409845,official_tables,2025,xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409845&fileKind=0,総務省 家計調査 年次

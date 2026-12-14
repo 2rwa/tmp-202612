@@ -1,0 +1,38 @@
+name: br00 food VAT public statistics
+on:
+  push:
+    branches: [dot/food-vat-bulk-br00]
+permissions:
+  contents: read
+concurrency:
+  group: br00-food-vat-bulk
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: [self-hosted, linux, x64, br00]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Fetch official tables (keep original bytes on runner)
+        shell: bash
+        run: |
+          set -eu
+          test "$(hostname -s)" = br00
+          test "$(id -un)" = runner
+          umask 077
+          base="$HOME/food-vat-statistics"
+          mkdir -p "$base"
+          test "$(df -B1 --output=avail "$base" | tail -1)" -gt 268435456
+          out="$base/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$out"
+          rc=0
+          python3 fetch.py sources.csv "$out" --workers 3 --max-mib 16 || rc=$?
+          if test -f "$out/coverage.csv"; then
+            sha256sum "$out/coverage.csv" | cut -d ' ' -f1
+            echo 'FOOD_VAT_COVERAGE_BEGIN'
+            cat "$out/coverage.csv"
+            echo 'FOOD_VAT_COVERAGE_END'
+          fi
+          exit "$rc"
