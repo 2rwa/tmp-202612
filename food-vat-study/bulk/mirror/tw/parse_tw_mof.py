@@ -173,9 +173,12 @@ def pair(base,taiwan,jp):
         if jp_row:
             yen,kg,covered,n,bad=jp_row
             assert yen==covered+bad
-            pairs.append((*key,row[6],row[8],yen,kg,covered,bad,n,row[12]))
+            scope=row[6]
+            role="partition" if key[1] in conv.values() else "subset_do_not_add"
+            parent="" if role=="partition" else ("HS03" if scope=="HS0301-0304" else "HS01-05")
+            pairs.append((*key,scope,row[8],yen,kg,covered,bad,n,row[12],role,parent))
     write(base/"tw-jp-scope-matched.csv",
-          "period commodity_group matched_hs_scope TW_exports_FOB_1000_USD JP_imports_CIF_1000_JPY JP_sum_kg_reported_lines JP_value_with_kg_1000_JPY JP_value_without_kg_1000_JPY JP_product_rows TW_source_url".split(),pairs)
+          "period commodity_group matched_hs_scope TW_exports_FOB_1000_USD JP_imports_CIF_1000_JPY JP_sum_kg_reported_lines JP_value_with_kg_1000_JPY JP_value_without_kg_1000_JPY JP_product_rows TW_source_url aggregation_role parent_hs_scope".split(),pairs)
     return len(pairs)
 def main():
     ap=argparse.ArgumentParser()
