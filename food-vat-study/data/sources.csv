@@ -1,0 +1,14 @@
+file,source_url,source_bytes,sha256
+cpi.csv,https://www.stat.go.jp/data/cpi/2025/csv/zmi2025aa.csv,173489,8246d99a3f132d3613bfa0e39907bdab202b7a7f5dce12d137019872407a0327
+hokkaido.xlsx,https://www.hkd.mlit.go.jp/ky/ki/chousa/ud49g70000004d46-att/slo5pa000000k5hj.xlsx,529875,29e86d30b3c0829342b191edeb3c2e38245ceb3cdf44e55f7b620dd51552c01c
+hokkaido-mode.xlsx,https://www.hkd.mlit.go.jp/ky/ki/chousa/ud49g70000004d46-att/slo5pa000000k5hg.xlsx,303063,a6b0f2c5dd71959c8c238e85d2e3b94fc58a56889368afaeafc20a13281afc51
+000040409811.xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409811&fileKind=0,147178,0b4b99d19cb1eba87ab9a717dbb21761e7cd239112639c186812ac356dba868a
+000040409804.xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409804&fileKind=0,89521,e9f6aaf89f216381c70e0828c3c7a3d9848c3c718b3b880a86d806cd83144bc1
+000040409548.xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409548&fileKind=0,627428,eb486338194c24e5b4cf18456a7a96ec90424abd0c6b82d462e973c94f7653a3
+000040409845.xlsx,https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040409845&fileKind=0,150272,ccaf8ff3d440000d0225590b29116a09bcef47d1d48365600ebe85e3d36b2c2d
+trade-001.csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma001.csv,370617,8561671fc1d81a85cf6e6850afb4af9f9814d58b548af68eea73225423e2e030
+export-001.csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma001.csv,387306,4de1aa248f3c37ccf5a7ac34b01dc348fbd654e4e88b9357870baadd31f0a958
+trade-004.csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma004.csv,361588,0579093fe1e054cce4db6354914b894d9d49701d706e52f6b791c6c13415fbce
+export-004.csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma004.csv,372693,ec8cb31f21c462fbc2796b1ee5d5cfe66f59d25bbd7b5702d4ea063133cea92e
+trade-005.csv,https://www.customs.go.jp/toukei/suii/html/data/d62ma005.csv,328700,d5b01c1007bd429dc910df8ed7163b4331769a8d1dbb6daf1bbbfacee459c20d
+export-005.csv,https://www.customs.go.jp/toukei/suii/html/data/d52ma005.csv,362502,5d5d190e31eeb97a639f86b0d7e88e518e04cc293130e317744c02c5c04f1494
