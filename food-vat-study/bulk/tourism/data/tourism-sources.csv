@@ -1,0 +1,10 @@
+cache_name,dataset,bytes,sha256,source_url
+002025520.xls,spending_and_refund_2025-Q3,4011520,dfb6424aabf83f5564f88d8c725bf7468d780a7e595221eec00fa39feadffed9,https://www.mlit.go.jp/kankocho/content/002025520.xls
+002025521.xls,spending_and_refund_2025-Q4,4027392,e4b5fe1ddf4a9a4079006a8c1ba41a5a83cd7c16e95a12bc99fa3f1a5a0ea813,https://www.mlit.go.jp/kankocho/content/002025521.xls
+002025522.xlsx,spending_and_refund_2026-Q1,1976833,3468d9ff4a00b1abf0d68a14ab492788440e31f6dcda8d019dbd48fddc1773e7,https://www.mlit.go.jp/kankocho/content/002025522.xlsx
+002025524.xlsx,spending_and_refund_2026-Q2,1981329,c834a915581bb9188f9c3effa4f70e7e70cc75a807cc283716f3b0ba0cb7b106,https://www.mlit.go.jp/kankocho/content/002025524.xlsx
+002027756.xlsx,spending_and_refund_2026-Q3,753058,8581aa478a5ab2f29792910441fe0c72b458aaf66511e09ce0de78957aed41a9,https://www.mlit.go.jp/kankocho/content/002027756.xlsx
+002048265.xlsx,prefecture_lodging_timeseries,1338617,088fb603a86231f5062958404cbebce4922aee986fa89966e326b33c9650180c,https://www.mlit.go.jp/kankocho/content/002048265.xlsx
+002048264.xlsx,2026-09_second_preliminary,368502,2fc6c31211b091cfe723fc79e0a5f9a9e73a764e0579f010b47edc268fdca11b,https://www.mlit.go.jp/kankocho/content/002048264.xlsx
+002048262.xlsx,2026-10_first_preliminary,26324,83095ae687b22692a8720395aee3e1d36c7fa8c78d737c748c9f0c1483401df5,https://www.mlit.go.jp/kankocho/content/002048262.xlsx
+jnto-oct.xlsx,jnto_2026-11-18_visitors,447352,41888fe2013e6c4a60f55dd77ada52209dcf2c57e69c2c78020cde8d63a5df36,https://www.jnto.go.jp/statistics/data/_files/20261118_1615-5.xlsx

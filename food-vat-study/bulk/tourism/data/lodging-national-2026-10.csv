@@ -1,0 +1,3 @@
+month,pref_code,prefecture,group,person_nights,vintage,sheet,cell,source_url
+2026-10,00,全国,all,56839400,first_preliminary,第1表(10月),B7,https://www.mlit.go.jp/kankocho/content/002048262.xlsx
+2026-10,00,全国,nonresident_foreigners,16267180,first_preliminary,第1表(10月),C7,https://www.mlit.go.jp/kankocho/content/002048262.xlsx
