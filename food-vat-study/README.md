@@ -1,5 +1,7 @@
 # 食品消費税の時限引下げ：実証調査
 
+[総論：施行前に数字で言えること／言えないこと](overview.md)
+
 ## 基準
 2026年12月14日の[参院本会議採決](https://www.sangiin.go.jp/japanese/touhyoulist/222/222-1214-v001.htm)と[内閣官房資料](https://www.cas.go.jp/jp/seisaku/shouhizei_zeigakukoujo/index.html)を起点にする。対象食品の国・地方合計税率 8% → 1%、2027-04-01〜2029-03-31。就業者負担軽減支援金は別の政策変数。成立・公布・施行・細則の公表日は区別する。
 
