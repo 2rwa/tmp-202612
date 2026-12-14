@@ -1,0 +1,17 @@
+flag,year,area,item,destination,monthly_row,monthly_total_t,mode_row,mode_total_raw,mode_minus_monthly_t
+source_difference,2024,十勝,合計,計,371,817024.9,371,816924.9,-100.0
+source_difference,2024,十勝,合計,道外,369,424457.4,369,424357.4,-100.0
+source_difference,2024,十勝,野菜類,計,41,325723,41,325623,-100
+source_difference,2024,十勝,野菜類,道外,39,239992.3,39,239892.3,-100.0
+source_difference,2024,十勝,馬鈴しょ,計,47,215502.1,47,215402.1,-100.0
+source_difference,2024,十勝,馬鈴しょ,道外,45,154990.3,45,154890.3,-100.0
+source_difference,2024,渡島・檜山,合計,計,371,244347.8,371,244447.8,100.0
+source_difference,2024,渡島・檜山,合計,道外,369,140319.9,369,140419.9,100.0
+source_difference,2024,渡島・檜山,野菜類,計,41,85979.5,41,86079.5,100.0
+source_difference,2024,渡島・檜山,野菜類,道外,39,56151.6,39,56251.6,100.0
+source_difference,2024,渡島・檜山,馬鈴しょ,計,47,26419,47,26519,100
+source_difference,2024,渡島・檜山,馬鈴しょ,道外,45,19755.6,45,19855.6,100.0
+missing_total,2024,石狩,にんじん,道内,55,1102.3,55,,
+source_difference,2024,胆振,合計,道外,369,18682.3,369,18553,-129.3
+source_difference,2024,胆振,小松菜,計,209,34.9,209,0,-34.9
+source_difference,2024,胆振,豆類,道外,9,129.3,9,0,-129.3

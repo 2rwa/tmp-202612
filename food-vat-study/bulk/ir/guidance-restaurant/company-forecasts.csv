@@ -1,0 +1,15 @@
+code,company,scope,geography,published,fy_start,fy_end,statutory_overlap_days,calendar_overlap_pct,sales_jpy_mn,operating_profit_jpy_mn,ordinary_profit_jpy_mn,business_profit_jpy_mn,attributable_net_profit_jpy_mn,sales_yoy_pct,operating_profit_yoy_pct,guidance_status,tax_evidence,tax_only_jpy_mn,source_url
+2695,くら寿司,連結,日本・米国・アジア,2026-12-10,2026-11-01,2027-10-31,214,58.63,263000,1500,1700,,500,1.6,-63.1,forecast,action_after,,https://www.kurasushi.co.jp/company/ir/upload_file/tdnrelease/2695_20261209594109_P01_.pdf#page=1
+7581,サイゼリヤ,連結,全地域,2026-10-14,2026-09-01,2027-08-31,153,41.92,333700,21200,20800,,13400,10.7,29.1,forecast,not_identified,,https://www.saizeriya.co.jp/files/544q%E6%B1%BA%E7%AE%97%E7%9F%AD%E4%BF%A17.pdf#page=1
+7581,サイゼリヤ,説明会の地域別予算,国内,2026-10-14,2026-09-01,2027-08-31,153,41.92,218000,10000,,,,,,forecast,not_identified,,https://www.saizeriya.co.jp/files/544q%E6%B1%BA%E7%AE%97%E8%AA%AC%E6%98%8E%E8%B3%87%E6%96%99-%E7%A4%BE%E5%A4%96%E7%94%A88.pdf#page=33
+7581,サイゼリヤ,説明会内訳から集計,海外,2026-10-14,2026-09-01,2027-08-31,153,41.92,115700,11200,,,,,,forecast,not_identified,,https://www.saizeriya.co.jp/files/544q%E6%B1%BA%E7%AE%97%E8%AA%AC%E6%98%8E%E8%B3%87%E6%96%99-%E7%A4%BE%E5%A4%96%E7%94%A88.pdf#page=33
+7581,サイゼリヤ,親会社単体,国内と同義と仮定しない,2026-10-14,2026-09-01,2027-08-31,153,41.92,218000,,16200,,10800,7.2,,forecast,not_identified,,https://www.saizeriya.co.jp/files/544q%E6%B1%BA%E7%AE%97%E7%9F%AD%E4%BF%A17.pdf#page=2
+3193,エターナルホスピタリティG（鳥貴族）,連結,国内・海外,2026-12-11,2026-08-01,2027-07-31,122,33.42,57231,3078,3050,,1891,11.7,10.0,unchanged,not_identified,,https://tdnet-pdf.kabutan.jp/20261211/140120261211595012.pdf#page=1
+7550,ゼンショーHD,連結,国内・海外,2026-11-12,2026-04-01,2027-03-31,0,0.0,1405000,105500,98000,,57600,,,revised,not_identified,,https://www.zensho.co.jp/jp/ir/ir_news/resource/JP20261112P1.pdf#page=1
+3397,トリドールHD,連結（IFRS）,国内・海外,2026-11-13,2026-04-01,2027-03-31,0,0.0,287000,17000,,22000,7000,3.0,60.7,unchanged,not_identified,,https://www2.jpx.co.jp/disc/33970/140120261112576510.pdf#page=2
+7522,ワタミ,連結,国内・海外,2026-11-13,2026-04-01,2027-03-31,0,0.0,,,,,,,,not_disclosed,not_identified,,https://www2.jpx.co.jp/disc/75220/140120261113580290.pdf#page=1
+2702,日本マクドナルドHD,連結,日本事業,2026-11-10,2026-01-01,2026-12-31,0,0.0,412000,57500,57500,,36500,-1.1,8.0,revised,not_identified,,https://www2.jpx.co.jp/disc/27020/140120261110570970.pdf#page=1
+3197,すかいらーくHD,連結（IFRS）,国内・海外,2026-11-12,2026-01-01,2026-12-31,0,0.0,500000,35000,,37000,20500,9.2,16.8,unchanged,qualitative_risk,,https://www2.jpx.co.jp/disc/31970/140120261112574996.pdf#page=1
+2882,イートアンドHD（大阪王将・冷凍食品）,連結,国内・海外,2026-10-14,2026-03-01,2027-02-28,0,0.0,43000,1250,1110,,455,6.3,9.4,forecast,mixed_channels,,https://www2.jpx.co.jp/disc/28820/140120261014550244.pdf#page=1
+3399,丸千代山岡家,非連結,日本事業,2026-12-11,2026-02-01,2027-01-31,0,0.0,48361,5184,5300,,3630,12.5,10.8,unchanged,small_effect_view,,https://www2.jpx.co.jp/disc/33990/140120261211595195.pdf#page=1
+2875,東洋水産,セグメント,国内即席麺,2026-11-04,2026-04-01,2027-03-31,0,0.0,104800,8500,,,,,,forecast,explicit_anticipation,,https://www.maruchan.co.jp/irnews/upload/other/documents/bcd881b44d2fd24e6ad41e6ae93d6b964376c1fe.pdf#page=15
