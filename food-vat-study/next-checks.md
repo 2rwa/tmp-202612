@@ -5,3 +5,6 @@
 3. 減税は2年間でも複数会計年度にまたがる。2026年度の準備、27・28年度の措置、29年度の納付時差・給付移行を別列に置く。28年度の移行加算と29年度本体の半額を、29年度の満額＋半額と数えない。資格年度、支払月、国・地方が費用を負担する年度を分ける。 [法案第10条](https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/houan/g22209001.htm)・[12/9内閣官房資料](https://www.cas.go.jp/jp/seisaku/kokuminkaigi/contents/20261209/01_siryou1.pdf#page=13)
 4. 同じ個別取引でも価格転嫁率は観測頻度でずれる。スペインの[著者版・図16](https://nicoforteza.github.io/web/forteza_prades_roca_2025_VAT_passthrough.pdf)では、導入第1週の推定転嫁約87.5%（日次）と62.5%（週平均価格）が併記されている。推定の差を政策効果の差と見なさない。英国等の恒久制度比較は [OECD](https://www.oecd.org/en/publications/consumption-tax-trends-2026_1597a636-en/full-report/value-added-taxes-main-design-features-and-trends_72c996c5.html) と各国税務当局を併用する。
 5. 観測の次段階：家計・CPI分類と税率の対応表、米・小麦パン・冷凍食品の国内外付加価値／物流量の接続表、四会計年度の財源・移転表を別々に実装。新規の予算、政令、内外の企業受注、施行後の実売がなければ推計・欠測として扱う。今回の集計は小規模でGPUは不要。
+
+
+6. [CPIの品目情報](https://www.stat.go.jp/data/cpi/2025/kaisetsu/pdf/4-1.pdf#page=7)では、一般外食491・学校給食17（総合1万に対するウェイト）、保健医療のサプリメントとプロテインパウダー各16。この3項目全部を対象側に移す感度例は基準年ウェイト2,135→2,184、完全転嫁で総合水準差−1.38%→−1.42%。実際の税率・支払負担とは要照合。[日銀2026年10月展望レポート脚注5](https://www.boj.or.jp/mopo/outlook/gor2610b.pdf#page=6)の2027年度前年比寄与は除く生鮮約−1.3ポイント、除く生鮮・エネルギー約−1.4ポイント（機械試算・本体見通しには未反映）。総合指数の一時点の水準差と直接比較し、逆算で転嫁率を出さない。
