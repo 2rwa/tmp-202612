@@ -98,13 +98,13 @@ def extract(base,start,end):
             assert "冷凍魚" in x["D5"]; jp=[int(k[1:]) for k,v in x.items() if k.startswith("N") and v.strip()=="Japan"]
             assert len(jp)==1
             j=jp[0]; total=int(x[f"B{j}"]); fish=int(x[f"D{j}"])
-            status="workbook_snapshot"
-            if ym in own:
+            def status(idx,value):
                 # Snapshots and refreshed database are separate revisions.
-                status += "_database_agrees" if own[ym]==(total,fish) else "_database_different_vintage"
+                if ym not in own: return "workbook_snapshot"
+                return "workbook_snapshot_database_" + ("agrees" if own[ym][idx]==value else "different_vintage")
             url=f"{BASE}/{roc}/9080_{roc}.xlsx"
-            add("all_goods","","總計",total,int(x[f"C{j}"]),url,f"sheet 1 B{j}/C{j}",status)
-            add("live_fresh_chilled_frozen_fish","HS0301-0304","活、生鮮或冷藏、冷凍魚",fish,int(x[f"E{j}"]),url,f"sheet 1 D{j}/E{j}",status)
+            add("all_goods","","總計",total,int(x[f"C{j}"]),url,f"sheet 1 B{j}/C{j}",status(0,total))
+            add("live_fresh_chilled_frozen_fish","HS0301-0304","活、生鮮或冷藏、冷凍魚",fish,int(x[f"E{j}"]),url,f"sheet 1 D{j}/E{j}",status(1,fish))
         elif ym in own:
             total,fish=own[ym]
             add("all_goods","","總計",total,"",QUERY,"月次・總計","refreshed_database")

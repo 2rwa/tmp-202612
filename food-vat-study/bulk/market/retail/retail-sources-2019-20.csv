@@ -1,0 +1,10 @@
+series,run_month,url,index_url,bytes,sha256,rows,status,error
+supermarket,2019-07,https://www.super.or.jp/wp/wp-content/uploads/2019/08/tokei-20190821htb.pdf,https://www.super.or.jp/?page_id=2646,831790,2bde2fd76fd20e999fca50fd61f5dc5490d4610ee14a892fe3b475f06ec9facf,22,ok,
+supermarket,2019-08,https://www.super.or.jp/wp/wp-content/uploads/2019/09/tokei-20190920hts.pdf,https://www.super.or.jp/?page_id=2646,497842,75263358e64b5a9c11cac0619bf3291d0da6aa53ae6ef77d2525cb4c334ec670,22,ok,
+supermarket,2019-09,https://www.super.or.jp/wp/wp-content/uploads/2019/10/tokei-20191023hts.pdf,https://www.super.or.jp/?page_id=2646,498500,07f84d741416192880d8f69d23e2528627bc16326a298a755f76d76ab393954e,22,ok,
+supermarket,2019-10,https://www.super.or.jp/wp/wp-content/uploads/2019/11/tokei-20191121hsl.pdf,https://www.super.or.jp/?page_id=2646,500335,5104be3aa71ee14d29a862b91ec22405da8ad5ba05e2d388495f055b51b516cd,22,ok,
+supermarket,2019-11,https://www.super.or.jp/wp/wp-content/uploads/2019/12/tokei-20191220hkr.pdf,https://www.super.or.jp/?page_id=2646,496720,925bbbe5b60adb21a54c8e28c5dae5b1e8207dbc8981fb1b769d1d5f29808ef8,22,ok,
+supermarket,2019-12,https://www.super.or.jp/wp/wp-content/uploads/2020/01/tokei-20200121hlt.pdf,https://www.super.or.jp/?page_id=2646,506583,4aa3349b5be553a9494c3bc508d2ce85f41302c7cf962c0913818c39331c8993,22,ok,
+supermarket,2020-01,https://www.super.or.jp/wp/wp-content/uploads/2020/02/tokei-20200221hcw.pdf,https://www.super.or.jp/?page_id=2646,497597,722b8c8a3c2323bc2f143d3b3ee9f0bdf5e02926c3a81c6226b16bc6f843cba9,22,ok,
+supermarket,2020-02,https://www.super.or.jp/wp/wp-content/uploads/2020/03/tokei-20200323hcv.pdf,https://www.super.or.jp/?page_id=2646,491086,fa1132801490a5f52b14cc33caba7391dc56d751c54b5f854c510fd3b7d3a448,22,ok,
+supermarket,2020-03,https://www.super.or.jp/wp/wp-content/uploads/2020/04/tokei-20200421htw.pdf,https://www.super.or.jp/?page_id=2646,493883,ca383618f879bf2ce50879f1e79e06270a516e56277c39f76e709f38b4a145c9,22,ok,

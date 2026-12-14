@@ -1,0 +1,12 @@
+area,fiscal_year,metric,original_amount,original_unit,jpy,qualifier,source_url,note
+さいたま市,2026,local_vat_distribution_initial_budget,36774000,thousand_jpy,36774000000,published,https://www.city.saitama.lg.jp/001/153/004/006/p065397_d/fil/R8shizeinoshiori.pdf#page=5,一般会計当初。地方消費税交付金の減収約47億の比較用。地方交付税を含む55億超の分母には使わない。
+神戸市,2026,local_vat_distribution_initial_budget,42595450,thousand_jpy,42595450000,published,https://www.city.kobe.lg.jp/documents/14508/2026yosannogaiyou.pdf#page=107,一般会計歳入内訳、千円。
+横浜市,2026,local_vat_distribution_initial_budget,107301000,thousand_jpy,107301000000,published,https://www.city.yokohama.lg.jp/shikai/kiroku/kekka/gianR08-1.files/r8_1t_si76.pdf#page=3,一般会計歳入 款8。
+川崎市,2026,local_vat_distribution_initial_budget,41938935,thousand_jpy,41938935000,published,https://www.city.kawasaki.jp/230/cmsfiles/contents/0000186/186101/26zentaiban3-antore.pdf#page=40,令和8年度一般会計予算額 款8、千円。
+札幌市,2026,local_vat_distribution_initial_budget,63032000,thousand_jpy,63032000000,published,https://www.city.sapporo.jp/gikai/html/documents/08_1t_g01.pdf#page=3,一般会計歳入 款8。
+仙台市,2026,local_vat_distribution_initial_budget,355,oku_jpy,35500000000,approx,https://www.city.sendai.jp/shiminkoho/shise/koho/koho/shisedayori/2026-04/yosan/documents/2026-04yosanP01-12.pdf#page=7,歳入の内訳、億円表示。60億円試算は内訳未公表のためこの分母による機械率は出さない。
+福岡市,2026,local_vat_distribution_initial_budget_proposal,496,oku_jpy,49600000000,approx,https://www.city.fukuoka.lg.jp/zaisei/zaisei/shisei/documents/03_R8_gaiyou.pdf#page=17,当初予算案概要、億円表示。
+広島市,2026,legacy_vat_hike_share_of_distribution_initial_budget,198.88,oku_jpy,19888000000,published,https://www.city.hiroshima.lg.jp/www/koho/shimintoshiseir080415/shimintoshisei/special/index.html,これまでの税率引上げ分に対応する社会保障財源、交付金全体でも今回の減税影響でもない。
+名古屋市,2026,legacy_vat_hike_share_of_distribution_initial_budget,388,oku_jpy,38800000000,approx,https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/048/904/r8yosannnoaramashi001.pdf#page=5,過去の税率引上げに係る社会保障財源。交付金全体でも今回の減税影響でもない。
+大阪市,2026,legacy_vat_hike_share_of_distribution_initial_budget,451,oku_jpy,45100000000,approx,https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000671/671888/R8.tousyoyosan.pdf#page=18,過去の5→10%引上げ分に係る社会保障財源。交付金全体ではない。
+長野市,,local_vat_distribution_annual_scale,110,oku_jpy,11000000000,approx,https://www.city.nagano.nagano.jp/n042000/contents/p016469.html,市長会見の年間規模。FYを特定した当初予算・決算額ではない。

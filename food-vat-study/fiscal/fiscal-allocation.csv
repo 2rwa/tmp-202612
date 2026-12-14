@@ -1,0 +1,7 @@
+item,combination_group,mechanical_loss_trillion_jpy,share_of_combined
+national_local_consolidated,total,4.3,1
+national_tax_before_allocation,gross_split,3.354,0.78
+direct_local_consumption_tax,gross_split,0.946,0.22
+local_allocation_tax_from_national_vat,reallocation_from_national,0.654030,0.15210
+local_total_gross_exposure,net_split_before_compensation,1.600030,0.37210
+national_after_standard_allocation,net_split_before_compensation,2.699970,0.62790

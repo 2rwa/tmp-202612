@@ -1,0 +1,7 @@
+year,sheet,source_row,item_ja,source_label,rail_value_raw,truck_and_ferry_value_raw,coastal_shipping_value_raw,air_value_raw,reported_total_raw,reason
+2024,空知2,354,チーズ,道内,,,,,0,percentage row labelled as destination in the source
+2024,空知2,356,生クリーム,道外,,,,,0,percentage row labelled as destination in the source
+2024,空知2,358,生クリーム,計,0,0,0,0,0,percentage row labelled as destination in the source
+2024,石狩2,354,チーズ,道内,0,100,0,0,100,percentage row labelled as destination in the source
+2024,石狩2,356,生クリーム,道外,0,100,0,0,100,percentage row labelled as destination in the source
+2024,石狩2,358,生クリーム,計,0,100,0,0,100,percentage row labelled as destination in the source

@@ -104,6 +104,11 @@ save("hokkaido-food-shipments-2024-monthly.csv",["year","sheet","source_row","it
 # Mode breakdown, retaining the sheet and row to trace overlapping subtotals.
 w=load_workbook(raw/"hokkaido-mode.xlsx",read_only=True,data_only=True)
 mode=[]
+# Six mislabelled ratio rows in this release, established by comparing the
+# slots to both the other worksheets and the independent monthly workbook.
+mode_sha=hashlib.sha256((raw/"hokkaido-mode.xlsx").read_bytes()).hexdigest()
+bad={(sheet,i) for sheet in ("空知2","石狩2") for i in (354,356,358)} if mode_sha=="a6b0f2c5dd71959c8c238e85d2e3b94fc58a56889368afaeafc20a13281afc51" else set()
+excluded=[]
 for ws in w:
  item=None
  for i,r in enumerate(ws.iter_rows(max_col=8,values_only=True),1):
@@ -111,9 +116,16 @@ for ws in w:
   if value(direction) not in ("道内","道外","計","合計"): continue
   if cat is not None or sub is not None: item=" / ".join(value(z) for z in (cat,sub) if value(z))
   if not item or any(y in item for y in ("花","切枝","切葉")) or not any(isinstance(x,(int,float)) for x in v):continue
-  mode.append([2024,ws.title,i,item,value(direction),*[value(x) for x in v]])
+  record=[2024,ws.title,i,item,value(direction),*[value(x) for x in v]]
+  if (ws.title,i) in bad:
+   excluded.append(record)
+   continue
+  mode.append(record)
+assert len(excluded)==len(bad)
+assert len({(r[1],r[3],r[4]) for r in mode})==len(mode), "mode duplicate keys: audit workbook rather than choose the first row"
 assert next(z for z in mode if z[1].startswith("全道") and z[2]==8)[5:]==["80232.2","155621.3","8944.9","0","244798.4"]
 save("hokkaido-food-shipments-2024-mode.csv",["year","sheet","source_row","item_ja","destination_raw","rail","truck_and_ferry","coastal_shipping","air","reported_total"],mode)
+save("hokkaido-mode-quarantined-2024.csv",["year","sheet","source_row","item_ja","source_label","rail_value_raw","truck_and_ferry_value_raw","coastal_shipping_value_raw","air_value_raw","reported_total_raw","reason"],([*r,"percentage row labelled as destination in the source"] for r in excluded))
 save("sources.csv",["file","source_url","source_bytes","sha256"],([n,u,(raw/n).stat().st_size,hashlib.sha256((raw/n).read_bytes()).hexdigest()] for n,u in urls.items()))
 save("inventory.csv",["file","data_rows","bytes","sha256"],([n,k,(out/n).stat().st_size,hashlib.sha256((out/n).read_bytes()).hexdigest()] for n,k in list(counts.items())))
 print(counts)
