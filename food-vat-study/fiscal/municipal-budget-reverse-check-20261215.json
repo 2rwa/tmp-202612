@@ -1,0 +1,113 @@
+{
+  "as_of": "2026-12-15",
+  "units": "JPY unless specified",
+  "purpose": "公式の財政見通しと議会資料から食品8%→1%による数字を逆引きする。網羅集計ではない。",
+  "initial_audit": {
+    "ref": "6f66d757a303f36e2cb234432cf909e7468c4fc9",
+    "statement_path": "food-vat-study/fiscal/council-analysis/statements.csv",
+    "statement_blob": "ae6ac40dd29459fac5e799fec289432bca2ae370",
+    "bodies": 6,
+    "documents": 7,
+    "statements": 15,
+    "full_minutes_documents": 3,
+    "full_minutes_statements": 8,
+    "food_8_to_1_direct_statements": 9,
+    "covered_scope": "鳥取県より多い人口の24市＋別枠の東京8区",
+    "in_scope_statements": 2,
+    "in_scope_food_8_to_1_direct_statements": 0,
+    "earlier_prefecture_and_municipality_counts_are": "FY2024 historical settlements, not quantified food VAT impact"
+  },
+  "channels": [
+    "local_consumption_tax_or_municipal_share",
+    "food_vat_loss_special_grant",
+    "ordinary_allocation_tax_counterfactual",
+    "employment_grant_special_transfer",
+    "administration_or_system_cost_net"
+  ],
+  "rules": [
+    "前後年度差は同じ年度の無減税ケースとの差ではない。",
+    "都道府県の清算後・市町村交付前の減収と市町村への交付金の減収を合算しない。",
+    "買い支え給付の特別交付金と税の減収補塡特例交付金を分ける。",
+    "当初予算、財政見通し、会見試算、議会答弁、議会要望を同じ証拠区分にしない。",
+    "金額不明は null。正式決定・入金とは区別する。"
+  ],
+  "records": [
+    {
+      "locality": "名張市",
+      "date": "2026-11-26",
+      "kind": "財政見通し",
+      "source": "https://www.city.nabari.lg.jp/s011/110/010/130/040/R8chuuki.html",
+      "fiscal_year": 2027,
+      "municipal_vat_share_loss": 270000000,
+      "food_loss_compensation_assumption": 270000000,
+      "food_loss_compensation_awarded": null,
+      "net_on_this_channel_if_assumption_holds": 0,
+      "ordinary_allocation_tax_policy_effect": null
+    },
+    {
+      "locality": "御殿場市",
+      "kind": "財政見通し",
+      "source": "https://www.city.gotemba.lg.jp/gyousei/kanri/assets/uploads/2026/11/all.pdf#page=7",
+      "years": [
+        2027,
+        2028,
+        2029
+      ],
+      "municipal_vat_share_budget": [
+        1980000000,
+        1980000000,
+        2300000000
+      ],
+      "mixed_special_grant_budget": [
+        494000000,
+        494000000,
+        156000000
+      ],
+      "food_share_of_special_grant": null,
+      "ordinary_allocation_tax_budget": [
+        0,
+        0,
+        0
+      ],
+      "note": "普通交付税の不交付を見込む。公表表の地方交付税は特別交付税。特例交付金には住宅ローン控除、燃料・車両関係の補塡も含まれる。"
+    },
+    {
+      "locality": "仙台市",
+      "date": "2026-08-18",
+      "kind": "市長会見の条件付き単年度試算",
+      "source": "https://www.city.sendai.jp/sesakukoho/gaiyo/shichoshitsu/kaiken/2026/08/18outou.html",
+      "loss_reported": 6000000000,
+      "compensation_awarded": null,
+      "note": "予算額・補塡後の赤字ではない。"
+    },
+    {
+      "locality": "京都市",
+      "date": "2026-12-08",
+      "kind": "市会による意見書",
+      "source": "https://www2.city.kyoto.lg.jp/html/shikai/honkaigi/R08/ikenshoketsugi11.html",
+      "loss_reported": null,
+      "note": "他財源削減や地方債増発で埋めない、資金繰りに間に合わせる、翌年度以降への影響も措置するよう要望。"
+    },
+    {
+      "locality": "神奈川県",
+      "date": "2026-09-07",
+      "kind": "当初予算編成方針",
+      "source": "https://www.pref.kanagawa.jp/docs/v6g/cnt/f4873/20260907.html",
+      "food_policy_effect": null,
+      "note": "地方消費税は物価上昇等を理由に増収見込み。食品減税がゼロという記述ではなく、この公表要旨から食品要因の金額は読めない。"
+    }
+  ],
+  "legal": [
+    {
+      "kind": "法案本文",
+      "source": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/houan/g22209001.htm",
+      "locator": "附則第22・23条、および第5〜16条",
+      "note": "減収補填特例交付金は2027–29年度、給付事務とは別制度。普通交付税の基準財政収入額への算入も追う。"
+    },
+    {
+      "kind": "政府答弁",
+      "source": "https://www.shugiin.go.jp/internet/itdb_kaigiroku.nsf/html/kaigiroku/000122220261020004.htm",
+      "note": "地方消費税の減収額の全額補塡と必要な地方交付税総額の確保は異なる措置。"
+    }
+  ]
+}
