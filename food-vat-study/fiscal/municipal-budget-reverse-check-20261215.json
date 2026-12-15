@@ -15,7 +15,16 @@
     "covered_scope": "鳥取県より多い人口の24市＋別枠の東京8区",
     "in_scope_statements": 2,
     "in_scope_food_8_to_1_direct_statements": 0,
-    "earlier_prefecture_and_municipality_counts_are": "FY2024 historical settlements, not quantified food VAT impact"
+    "earlier_prefecture_and_municipality_counts_are": "FY2024 historical settlements, not quantified food VAT impact",
+    "supplement": {
+      "first_fiscal_public_remark_tables_unique": "22 prefectures and 5 cities, 27 distinct press-conference URLs",
+      "first_council_evidence_register": "5 governments, 6 entries; text, video index, question notice and representative proposal mixed",
+      "direct_statements_from_four_exchanges": "中野区、和歌山県6月、和歌山県9月、江津市",
+      "document_sampling_issue": {
+        "source": "https://www.pref.wakayama.lg.jp/gijiroku/d00222926.html",
+        "note": "知事答弁後の議員による意見書提出提案が初期CSVのW601/W602にない。"
+      }
+    }
   },
   "channels": [
     "local_consumption_tax_or_municipal_share",
@@ -109,5 +118,26 @@
       "source": "https://www.shugiin.go.jp/internet/itdb_kaigiroku.nsf/html/kaigiroku/000122220261020004.htm",
       "note": "地方消費税の減収額の全額補塡と必要な地方交付税総額の確保は異なる措置。"
     }
-  ]
+  ],
+  "grant_calculation": {
+    "legal_locator": "附則22条による改正：特例交付金法3条の2、5条2項、7条の3、8条2・4項",
+    "inputs": [
+      "T=税減収補塡の全国予算額（徴収取扱費控除後）",
+      "c=徴収取扱費仮算定額",
+      "w=都道府県の消費相当額の全国シェア",
+      "p=市町村の県内人口シェア",
+      "e=市町村の県内従業者数シェア"
+    ],
+    "calculation": {
+      "social_security_component": "S=(T+c)*12/22",
+      "unrestricted_component": "F=T-S",
+      "prefecture_net": "w*T/2",
+      "municipality": "w*(S*p/2+F*(p+e)/4)",
+      "grant_counted_as_standard_fiscal_revenue": "社会保障充当分100%、通常分75%を算入する。これだけで普通交付税の実際の増減は判定できない。",
+      "reconciliation": "県内p,eの合計が各1なら市町村計=w*T/2。都道府県分は市町村分控除後のため、両者計=w*T。端数処理前。"
+    },
+    "timing": "税の特例交付金は4月概算・9月残額。2027年度の4月分は2026年度基準税額等を参酌し省令で算定。2028–29年度の4月分は前年団体額に全国総額比を掛けた半額。",
+    "ordinary_transfer_timing_reference": "https://www.pref.mie.lg.jp/common/content/001239566.pdf#page=4",
+    "actual_amounts_warning": "全国予算額、省令参照値、当該自治体の税・交付金見通しなしに確定額を埋めない。"
+  }
 }
