@@ -1,0 +1,5 @@
+hs9,ruling_id,use_group,item,national_vat_pct,local_vat_pct,total_vat_pct,crosswalk_status,source_url
+350220000,124001822,human_food,beverage whey protein concentrate,6.24,1.76,8,mixed_use_share_unknown,https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/24/J12400800.htm
+350220000,123003267,feed,pet-feed whey protein concentrate,7.8,2.2,10,mixed_use_share_unknown,https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/23/J12301168.htm
+210690299,123002806,human_food,hydrolyzed whey protein,6.24,1.76,8,mixed_use_share_unknown,https://www.customs.go.jp/tetsuzuki_search/bunrui/J1/23/J12301048.htm
+210690299,123003458,feed,feed preparation with hydrolyzed whey protein,7.8,2.2,10,mixed_use_share_unknown,https://www.customs.go.jp/tetsuzuki_search/bunrui/J4/23/J42300366.htm
