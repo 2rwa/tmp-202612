@@ -1,0 +1,8 @@
+municipality_code5,municipality,fiscal_year,series,measure,status,amount_yen,included_in_measure,decision_date,budget_source,decision_source
+27100,大阪市,2026,restaurant_demand_support,supplemental_appropriation,adopted,131000,,2026-12-09,https://www.city.osaka.lg.jp/contents/wdu260/result/pdf/2026gian150.pdf#page=5,https://www.city.osaka.lg.jp/contents/wdu260/result/202609_12.html
+27100,大阪市,2027,restaurant_demand_support,commitment_ceiling,adopted,11610000000,,2026-12-09,https://www.city.osaka.lg.jp/contents/wdu260/result/pdf/2026gian150.pdf#page=6,https://www.city.osaka.lg.jp/contents/wdu260/result/202609_12.html
+27100,大阪市,2027,restaurant_demand_support,planned_national_prefectural_funding,plan_in_adopted_budget,688304000,commitment_ceiling,2026-12-09,https://www.city.osaka.lg.jp/contents/wdu260/result/pdf/2026gian150.pdf#page=19,https://www.city.osaka.lg.jp/contents/wdu260/result/202609_12.html
+27100,大阪市,2027,restaurant_demand_support,planned_tax_etc_funding,plan_in_adopted_budget,10921696000,commitment_ceiling,2026-12-09,https://www.city.osaka.lg.jp/contents/wdu260/result/pdf/2026gian150.pdf#page=19,https://www.city.osaka.lg.jp/contents/wdu260/result/202609_12.html
+13209,町田市,2026,worker_grant_admin,system_modification,committee_recommended,14300000,,,https://www.gikai-machida.jp/voices/GikaiDoc/attach/Gk/Gk6897_giannonaiyou_4tei_2026.pdf#page=6,https://www.gikai-machida.jp/g07_Giketsu_View.asp?Sflg=1&SrchID=6876&kword1=&kword2=
+41401,有田町,2026,worker_grant_admin,startup_cost,budget_summary,8000000,,,https://www.town.arita.lg.jp/kiji0034171/3_4171_up_pgw7g2sw.pdf#page=1,
+41401,有田町,2026,worker_grant_admin,system_modification,budget_summary,4000000,startup_cost,,https://www.town.arita.lg.jp/kiji0034171/3_4171_up_pgw7g2sw.pdf#page=1,
