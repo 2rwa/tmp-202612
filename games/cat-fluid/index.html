@@ -402,7 +402,7 @@ window.addEventListener("keydown", e => {
 window.addEventListener("keyup", e => { if (e.code === "Space") setPurring(false); });
 
 // ---- 起動（build.json があれば seed とビルド情報を反映） ----
-fetch("build.json").then(r => r.ok ? r.json() : null).then(b => {
+fetch("build.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(b => {
   if (b && b.seed) {
     SEED = String(b.seed);
     document.getElementById("buildinfo").textContent =

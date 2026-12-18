@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>ゴロゴロ回折譚 — Purrism</title>
+<style>
+  body { font-family: sans-serif; background:#14101e; color:#eee; margin:0; padding:12px; text-align:center; }
+  h1 { font-size:22px; margin:4px 0; }
+  p.desc { font-size:13px; color:#bbb; margin:4px auto 8px; max-width:720px; line-height:1.6; }
+  #hud { font-size:14px; margin:6px 0; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  #hud b { color:#ffd97a; }
+  canvas { background:#1d1730; border:2px solid #4a3f6e; border-radius:8px; max-width:96vw; height:auto; touch-action:none; }
+  #msg { min-height:22px; font-size:15px; margin:8px 0; color:#ffd97a; }
+  button { font-size:15px; padding:8px 18px; margin:4px; border-radius:8px; border:1px solid #6e5fa0; background:#2a2145; color:#eee; cursor:pointer; }
+  button:hover { background:#3a2d5e; }
+  #draft { display:none; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0; }
+  #draft button { width:200px; padding:14px 10px; font-size:14px; line-height:1.5; text-align:left; }
+  #draft button b { display:block; font-size:16px; color:#ffd97a; margin-bottom:4px; }
+  #build { font-size:11px; color:#777; margin-top:10px; }
+  #hpbar { width:220px; height:10px; background:#333; border-radius:5px; display:inline-block; vertical-align:middle; overflow:hidden; }
+  #hpfill { height:100%; background:#7ad97a; width:100%; }
+  #xpbar { width:220px; height:6px; background:#333; border-radius:3px; display:inline-block; vertical-align:middle; overflow:hidden; }
+  #xpfill { height:100%; background:#7ab8d9; width:0%; }
+</style>
+</head>
+<body>
+<h1>ゴロゴロ回折譚 — Purrism</h1>
+<p class="desc">移動だけが操作（WASD / 矢印キー / ドラッグ）。武器は自動で撃つ。床の <b>DVD-R</b> を経由する位置に立つと、回折光がRGBの3方向に分かれる。掃除機の予告線から逃げ、水たまりを避け、3分生き延びよう。レベルアップで3択ドラフト。「回折光Lv3＋プリズム首輪」で進化する。</p>
+<div id="hud">
+  <span>残り <b id="time">3:00</b></span>
+  <span>HP <span id="hpbar"><span id="hpfill" style="display:block"></span></span></span>
+  <span>Lv <b id="level">1</b> <span id="xpbar"><span id="xpfill" style="display:block"></span></span></span>
+  <span>討伐 <b id="kills">0</b></span>
+  <span>スコア <b id="score">0</b></span>
+</div>
+<canvas id="game" width="720" height="540"></canvas>
+<div id="msg">「スタート」で開始。最初の30秒で、DVD-R越しの一掃を狙ってみて。</div>
+<div id="draft"></div>
+<div>
+  <button id="startBtn">スタート</button>
+  <button id="restartBtn">やり直す</button>
+</div>
+<div id="build">Purrism — build info loading…</div>
+
+<script>
+"use strict";
+// ===== ゴロゴロ回折譚 Purrism =====
+// サバイバー系（移動のみ・自動攻撃・3択ドラフト）× 回折（DVD-R経由で光が3分岐）
+// シロとdotの相談で設計。決定論的シード乱数で回帰テスト可能。
+const W = 720, H = 540, RUN_TIME = 180;
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const UPGRADES = [
+  { id: "purrRange", name: "ゴロゴロ波・拡大", desc: "押し返し範囲 +30%。近づかれたときの逃げ方が変わる。", max: 5 },
+  { id: "beamWide", name: "回折光・広角", desc: "分かれた光の開きが広がり、横道も狙える。回折光Lv+1。", max: 5 },
+  { id: "hairball", name: "毛玉トラップ", desc: "通った跡に毛玉を残し、追っ手を迎撃する。", max: 5 },
+  { id: "prism", name: "プリズム首輪", desc: "回折光Lv3と合わせると進化：分岐光の着弾点で小ゴロゴロ波。", max: 1 },
+  { id: "speed", name: "肉球ブーツ", desc: "移動速度 +12%。", max: 5 },
+  { id: "magnet", name: "またたび磁石", desc: "経験値の回収範囲 +60%。", max: 5 },
+  { id: "heal", name: "ちゅ〜る", desc: "HPを35回復する。", max: 99 },
+  { id: "purrRate", name: "ゴロゴロ高速化", desc: "ゴロゴロ波の間隔 -18%。", max: 5 },
+];
+
+let S = null; // game state
+function newGame(seedStr) {
+  const rng = mulberry32(hashSeed(seedStr));
+  const discs = [];
+  for (let i = 0; i < 3; i++) {
+    discs.push({ x: 120 + rng() * (W - 240), y: 110 + rng() * (H - 220), r: 34 });
+  }
+  return {
+    seed: seedStr, rng, t: 0, running: false, over: false, won: false,
+    player: { x: W / 2, y: H / 2, r: 16, hp: 120, maxHp: 120, speed: 192, vx: 0, vy: 0, hurtCd: 0 },
+    enemies: [], gems: [], puddles: [], hairballs: [], beams: [], pulses: [],
+    discs, kills: 0, score: 0, level: 1, xp: 0, xpNext: 5,
+    spawnTimer: 0, vacuumTimer: 26, splashTimer: 40,
+    purrTimer: 0.6, beamTimer: 0.4, hairTimer: 0,
+    up: { purrRange: 0, beamWide: 0, hairball: 0, prism: 0, speed: 0, magnet: 0, heal: 0, purrRate: 0 },
+    draft: null, stats: { splits: 0, beams: 0, pulses: 0, drafts: 0, vacuums: 0, puddlesMade: 0, evolutions: 0 },
+    evolved: false, input: { x: 0, y: 0 },
+  };
+}
+const beamLevel = () => 1 + S.up.beamWide;
+const purrRadius = () => 82 * Math.pow(1.3, S.up.purrRange);
+const magnetRadius = () => 115 * Math.pow(1.6, S.up.magnet);
+
+function spawnEnemy(kind) {
+  const a = S.rng() * Math.PI * 2;
+  const d = 380 + S.rng() * 80;
+  const x = Math.max(10, Math.min(W - 10, S.player.x + Math.cos(a) * d));
+  const y = Math.max(10, Math.min(H - 10, S.player.y + Math.sin(a) * d));
+  const scale = 1 + S.t / 140; // 時間で硬くなる
+  if (kind === "dust") S.enemies.push({ kind, x, y, r: 13, hp: 2.6 * scale, speed: 46 + S.rng() * 18, dmg: 6, xp: 1, vx: 0, vy: 0 });
+  else if (kind === "splash") S.enemies.push({ kind, x, y, r: 15, hp: 6 * scale, speed: 42, dmg: 8, xp: 2, vx: 0, vy: 0 });
+  else if (kind === "vacuum") {
+    // 予告してから一直線に走る
+    const ang = Math.atan2(S.player.y - y, S.player.x - x);
+    S.enemies.push({ kind, x, y, r: 24, hp: 36 * scale, speed: 0, dmg: 16, xp: 8, vx: 0, vy: 0, state: "telegraph", timer: 1.1, ang });
+    S.stats.vacuums++;
+  }
+}
+
+function damageEnemy(e, dmg, kx, ky) {
+  e.hp -= dmg;
+  if (kx || ky) { e.vx += kx; e.vy += ky; }
+  if (e.hp <= 0 && !e.dead) {
+    e.dead = true; S.kills++; S.score += e.xp * 10;
+    S.gems.push({ x: e.x, y: e.y, v: e.xp });
+    if (e.kind === "splash") { S.puddles.push({ x: e.x, y: e.y, r: 42, ttl: 9 }); S.stats.puddlesMade++; }
+  }
+}
+
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const L2 = dx * dx + dy * dy || 1;
+  let t = ((px - x1) * dx + (py - y1) * dy) / L2;
+  t = Math.max(0, Math.min(1, t));
+  const cx = x1 + t * dx, cy = y1 + t * dy;
+  return { d: Math.hypot(px - cx, py - cy), t, cx, cy };
+}
+
+function fireBeam() {
+  // 最も近い敵へ自動照射。射線がDVD-Rを通るとRGB3分岐。
+  let target = null, best = 1e9;
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.x - S.player.x, e.y - S.player.y);
+    if (d < best) { best = d; target = e; }
+  }
+  if (!target || best > 430) return;
+  S.stats.beams++;
+  const dmg = 2.4 + beamLevel() * 1.4;
+  let disc = null;
+  for (const dc of S.discs) {
+    const seg = distToSegment(dc.x, dc.y, S.player.x, S.player.y, target.x, target.y);
+    if (seg.d < dc.r && seg.t > 0.08 && seg.t < 0.97) { disc = dc; break; }
+  }
+  if (disc) {
+    S.stats.splits++;
+    const baseAng = Math.atan2(target.y - disc.y, target.x - disc.x);
+    const spread = 0.30 + S.up.beamWide * 0.07;
+    const colors = ["#ff5a5a", "#5aff7a", "#5a8aff"];
+    [-spread, 0, spread].forEach((off, i) => {
+      const ang = baseAng + off, len = 300;
+      const ex = disc.x + Math.cos(ang) * len, ey = disc.y + Math.sin(ang) * len;
+      S.beams.push({ x1: S.player.x, y1: S.player.y, x2: disc.x, y2: disc.y, color: "#fff", ttl: 0.16 });
+      S.beams.push({ x1: disc.x, y1: disc.y, x2: ex, y2: ey, color: colors[i], ttl: 0.16 });
+      for (const e of S.enemies) {
+        if (e.dead) continue;
+        const seg = distToSegment(e.x, e.y, disc.x, disc.y, ex, ey);
+        if (seg.d < e.r + 7) {
+          damageEnemy(e, dmg * 1.6, Math.cos(ang) * 60, Math.sin(ang) * 60);
+          if (S.evolved) { // 進化：着弾点で小ゴロゴロ波
+            S.pulses.push({ x: e.x, y: e.y, r: 8, maxR: 52, ttl: 0.3 });
+            for (const e2 of S.enemies) {
+              if (!e2.dead && e2 !== e && Math.hypot(e2.x - e.x, e2.y - e.y) < 52) damageEnemy(e2, dmg * 0.7, 0, 0);
+            }
+          }
+        }
+      }
+    });
+  } else {
+    S.beams.push({ x1: S.player.x, y1: S.player.y, x2: target.x, y2: target.y, color: "#ffe9a8", ttl: 0.14 });
+    damageEnemy(target, dmg, 0, 0);
+  }
+}
+
+function firePurr() {
+  const R = purrRadius();
+  S.stats.pulses++;
+  S.pulses.push({ x: S.player.x, y: S.player.y, r: 10, maxR: R, ttl: 0.35 });
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.x - S.player.x, e.y - S.player.y);
+    if (d < R + e.r) {
+      const a = Math.atan2(e.y - S.player.y, e.x - S.player.x);
+      damageEnemy(e, 2.2, Math.cos(a) * 210, Math.sin(a) * 190);
+    }
+  }
+}
+
+function gainXp(v) {
+  S.xp += v;
+  while (S.xp >= S.xpNext && !S.draft) {
+    S.xp -= S.xpNext; S.level++; S.xpNext = Math.round(4 + S.level * 2.6);
+    openDraft();
+  }
+}
+function openDraft() {
+  const pool = UPGRADES.filter(u => S.up[u.id] < u.max);
+  const picks = [];
+  const copy = pool.slice();
+  while (picks.length < 3 && copy.length) {
+    picks.push(copy.splice(Math.floor(S.rng() * copy.length), 1)[0]);
+  }
+  S.draft = picks; S.stats.drafts++;
+  renderDraft();
+}
+function pickUpgrade(id) {
+  if (!S.draft) return;
+  S.up[id]++;
+  if (id === "heal") S.player.hp = Math.min(S.player.maxHp, S.player.hp + 35);
+  if (!S.evolved && beamLevel() >= 3 && S.up.prism >= 1) {
+    S.evolved = true; S.stats.evolutions++;
+    setMsg("進化！ 回折光＋プリズム首輪＝分岐光の着弾点で小ゴロゴロ波。");
+  }
+  S.draft = null;
+  document.getElementById("draft").style.display = "none";
+  if (S.xp >= S.xpNext) gainXp(0);
+}
+
+function step(dt) {
+  if (!S.running || S.over || S.draft) return;
+  S.t += dt;
+  const p = S.player;
+  if (S.t >= RUN_TIME) { S.over = true; S.won = true; S.score += 1000; setMsg("3分生存！ 猫は今日も回折した。スコア " + S.score); return; }
+
+  // 移動（水たまりで減速）
+  let slow = 1;
+  for (const pd of S.puddles) if (Math.hypot(p.x - pd.x, p.y - pd.y) < pd.r) slow = 0.45;
+  const sp = p.speed * Math.pow(1.12, S.up.speed) * slow;
+  const il = Math.hypot(S.input.x, S.input.y) || 1;
+  if (S.input.x || S.input.y) {
+    p.x += (S.input.x / il) * sp * dt;
+    p.y += (S.input.y / il) * sp * dt;
+  }
+  p.x = Math.max(p.r, Math.min(W - p.r, p.x));
+  p.y = Math.max(p.r, Math.min(H - p.r, p.y));
+  p.hurtCd = Math.max(0, p.hurtCd - dt);
+
+  // スポーン：数より「安全な場所」を減らす曲線
+  S.spawnTimer -= dt;
+  const interval = Math.max(0.38, 1.35 - S.t * 0.0055);
+  if (S.spawnTimer <= 0 && S.enemies.length < 220) {
+    S.spawnTimer = interval;
+    const n = 1 + Math.floor(S.t / 55);
+    for (let i = 0; i < n; i++) spawnEnemy("dust");
+  }
+  S.splashTimer -= dt;
+  if (S.t > 35 && S.splashTimer <= 0) { S.splashTimer = Math.max(6, 16 - S.t * 0.05); spawnEnemy("splash"); }
+  S.vacuumTimer -= dt;
+  if (S.t > 25 && S.vacuumTimer <= 0) {
+    S.vacuumTimer = S.t > 150 ? 11 : 24; // 最後の30秒は重ねる
+    spawnEnemy("vacuum");
+    if (S.t > 150) spawnEnemy("splash");
+  }
+
+  // 武器
+  S.purrTimer -= dt;
+  if (S.purrTimer <= 0) { S.purrTimer = 1.5 * Math.pow(0.82, S.up.purrRate); firePurr(); }
+  S.beamTimer -= dt;
+  if (S.beamTimer <= 0) { S.beamTimer = 0.75; fireBeam(); }
+  if (S.up.hairball > 0) {
+    S.hairTimer -= dt;
+    if (S.hairTimer <= 0) { S.hairTimer = Math.max(0.7, 2.2 - S.up.hairball * 0.3); S.hairballs.push({ x: p.x, y: p.y, ttl: 6 }); }
+  }
+  for (const hb of S.hairballs) {
+    hb.ttl -= dt;
+    for (const e of S.enemies) {
+      if (!e.dead && Math.hypot(e.x - hb.x, e.y - hb.y) < e.r + 14) {
+        hb.ttl = 0;
+        S.pulses.push({ x: hb.x, y: hb.y, r: 8, maxR: 58, ttl: 0.3 });
+        for (const e2 of S.enemies) if (!e2.dead && Math.hypot(e2.x - hb.x, e2.y - hb.y) < 58) damageEnemy(e2, 4, 0, 0);
+        break;
+      }
+    }
+  }
+  S.hairballs = S.hairballs.filter(h => h.ttl > 0);
+
+  // 敵
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    if (e.kind === "vacuum") {
+      e.timer -= dt;
+      if (e.state === "telegraph") {
+        e.ang = Math.atan2(p.y - e.y, p.x - e.x);
+        if (e.timer <= 0) { e.state = "charge"; e.timer = 1.5; e.vx = Math.cos(e.ang) * 330; e.vy = Math.sin(e.ang) * 330; }
+      } else if (e.state === "charge") {
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.timer <= 0) { e.state = "chase"; e.speed = 40; }
+      } else {
+        const a = Math.atan2(p.y - e.y, p.x - e.x);
+        e.x += Math.cos(a) * e.speed * dt; e.y += Math.sin(a) * e.speed * dt;
+      }
+    } else {
+      const a = Math.atan2(p.y - e.y, p.x - e.x);
+      e.x += (Math.cos(a) * e.speed + e.vx) * dt;
+      e.y += (Math.sin(a) * e.speed + e.vy) * dt;
+      e.vx *= Math.pow(0.001, dt); e.vy *= Math.pow(0.001, dt);
+    }
+    e.x = Math.max(e.r, Math.min(W - e.r, e.x));
+    e.y = Math.max(e.r, Math.min(H - e.r, e.y));
+    // 接触ダメージ
+    if (p.hurtCd <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+      p.hp -= e.dmg; p.hurtCd = 0.9;
+      if (p.hp <= 0) { p.hp = 0; S.over = true; S.won = false; setMsg("力尽きた… " + fmtTime(S.t) + " 生存、討伐 " + S.kills + "、スコア " + S.score + "。「やり直す」で再挑戦。"); }
+    }
+  }
+  S.enemies = S.enemies.filter(e => !e.dead);
+
+  // 経験値ジェム
+  for (const g of S.gems) {
+    const d = Math.hypot(g.x - p.x, g.y - p.y);
+    if (d < magnetRadius()) { g.x += (p.x - g.x) * Math.min(1, dt * 9); g.y += (p.y - g.y) * Math.min(1, dt * 9); }
+    if (d < p.r + 8) { g.got = true; gainXp(g.v); }
+  }
+  S.gems = S.gems.filter(g => !g.got);
+
+  for (const pd of S.puddles) pd.ttl -= dt;
+  S.puddles = S.puddles.filter(pd => pd.ttl > 0);
+  for (const b of S.beams) b.ttl -= dt;
+  S.beams = S.beams.filter(b => b.ttl > 0);
+  for (const pu of S.pulses) { pu.ttl -= dt; pu.r += (pu.maxR - pu.r) * Math.min(1, dt * 10); }
+  S.pulses = S.pulses.filter(pu => pu.ttl > 0);
+  S.score += dt * 2;
+}
+
+function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); }
+function setMsg(t) { document.getElementById("msg").textContent = t; }
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  if (!S) return;
+  // DVD-R（虹色の盤）
+  for (const dc of S.discs) {
+    const g = ctx.createConicGradient ? ctx.createConicGradient(S.t * 0.4, dc.x, dc.y) : null;
+    if (g) { ["#f66", "#fd6", "#6f6", "#6cf", "#66f", "#f6f", "#f66"].forEach((c, i) => g.addColorStop(i / 6, c)); ctx.fillStyle = g; }
+    else ctx.fillStyle = "#889";
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath(); ctx.arc(dc.x, dc.y, dc.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#1d1730";
+    ctx.beginPath(); ctx.arc(dc.x, dc.y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#cfc4ff"; ctx.stroke();
+  }
+  // 予告線：猫→盤（射線の目安）
+  ctx.strokeStyle = "rgba(255,255,255,0.13)"; ctx.setLineDash([4, 6]);
+  for (const dc of S.discs) { ctx.beginPath(); ctx.moveTo(S.player.x, S.player.y); ctx.lineTo(dc.x, dc.y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  // 水たまり
+  for (const pd of S.puddles) {
+    ctx.fillStyle = "rgba(70,130,220,0.35)";
+    ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // 毛玉
+  ctx.font = "16px sans-serif"; ctx.textAlign = "center";
+  for (const hb of S.hairballs) ctx.fillText("🧶", hb.x, hb.y + 6);
+  // ジェム
+  ctx.fillStyle = "#7ab8d9";
+  for (const g of S.gems) { ctx.beginPath(); ctx.arc(g.x, g.y, 4, 0, Math.PI * 2); ctx.fill(); }
+  // 掃除機の予告
+  for (const e of S.enemies) {
+    if (e.kind === "vacuum" && e.state === "telegraph") {
+      ctx.strokeStyle = "rgba(255,80,80,0.55)"; ctx.lineWidth = 30;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y);
+      ctx.lineTo(e.x + Math.cos(e.ang) * 460, e.y + Math.sin(e.ang) * 460); ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+  }
+  // 敵
+  for (const e of S.enemies) {
+    ctx.font = (e.r * 1.7) + "px sans-serif";
+    const icon = e.kind === "dust" ? "🌫️" : e.kind === "splash" ? "💧" : "🧹";
+    ctx.fillText(icon, e.x, e.y + e.r * 0.6);
+  }
+  // ビーム
+  for (const b of S.beams) {
+    ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.globalAlpha = Math.min(1, b.ttl * 6);
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
+  }
+  // ゴロゴロ波
+  for (const pu of S.pulses) {
+    ctx.strokeStyle = "rgba(255,217,122,0.8)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+  }
+  // 猫
+  const p = S.player;
+  if (p.hurtCd > 0.35) ctx.globalAlpha = 0.45;
+  ctx.font = "34px sans-serif";
+  ctx.fillText("🐱", p.x, p.y + 12);
+  ctx.globalAlpha = 1;
+  if (S.evolved) { ctx.strokeStyle = "#ffd97a"; ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI * 2); ctx.stroke(); }
+  if (S.draft) { ctx.fillStyle = "rgba(10,8,20,0.55)"; ctx.fillRect(0, 0, W, H); }
+  if (S.over) {
+    ctx.fillStyle = "rgba(10,8,20,0.6)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffd97a"; ctx.font = "bold 34px sans-serif";
+    ctx.fillText(S.won ? "生存成功！ 🌈🐱" : "力尽きた…", W / 2, H / 2 - 10);
+    ctx.font = "18px sans-serif"; ctx.fillStyle = "#eee";
+    ctx.fillText("討伐 " + S.kills + " / スコア " + Math.floor(S.score) + " / Lv " + S.level, W / 2, H / 2 + 28);
+  }
+  // HUD
+  document.getElementById("time").textContent = fmtTime(Math.max(0, RUN_TIME - S.t));
+  document.getElementById("hpfill").style.width = Math.max(0, p.hp / p.maxHp * 100) + "%";
+  document.getElementById("level").textContent = S.level;
+  document.getElementById("xpfill").style.width = Math.min(100, S.xp / S.xpNext * 100) + "%";
+  document.getElementById("kills").textContent = S.kills;
+  document.getElementById("score").textContent = Math.floor(S.score);
+}
+
+function renderDraft() {
+  const box = document.getElementById("draft");
+  box.innerHTML = "";
+  box.style.display = "flex";
+  setMsg("レベルアップ！ 3択から1つ選んで（次の逃げ方が変わる選択を）。");
+  for (const u of S.draft) {
+    const b = document.createElement("button");
+    b.innerHTML = "<b>" + u.name + "</b>" + u.desc + (S.up[u.id] ? "（現在Lv" + S.up[u.id] + "）" : "");
+    b.onclick = () => pickUpgrade(u.id);
+    box.appendChild(b);
+  }
+}
+
+// 入力
+const keys = {};
+addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+let pointer = null;
+canvas.addEventListener("pointerdown", e => { pointer = { x: e.offsetX, y: e.offsetY }; });
+canvas.addEventListener("pointermove", e => { if (pointer) pointer = { x: e.offsetX, y: e.offsetY }; });
+addEventListener("pointerup", () => { pointer = null; });
+function pollInput() {
+  if (!S) return;
+  let x = (keys["d"] || keys["arrowright"] ? 1 : 0) - (keys["a"] || keys["arrowleft"] ? 1 : 0);
+  let y = (keys["s"] || keys["arrowdown"] ? 1 : 0) - (keys["w"] || keys["arrowup"] ? 1 : 0);
+  if (pointer) {
+    const rect = canvas.getBoundingClientRect();
+    const px = pointer.x * (W / rect.width), py = pointer.y * (H / rect.height);
+    const dx = px - S.player.x, dy = py - S.player.y;
+    if (Math.hypot(dx, dy) > 14) { x = dx; y = dy; }
+  }
+  S.input.x = x; S.input.y = y;
+}
+
+// 固定タイムステップ（フレームレート依存を避ける）
+let lastTs = null, acc = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (!S) return;
+  if (lastTs === null) lastTs = ts;
+  let frame = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  pollInput();
+  acc += frame;
+  const dt = 1 / 60;
+  while (acc >= dt) { step(dt); acc -= dt; }
+  draw();
+}
+requestAnimationFrame(loop);
+
+let buildSeed = "purr";
+function start() {
+  S = newGame(buildSeed);
+  S.running = true;
+  document.getElementById("draft").style.display = "none";
+  setMsg("開始！ DVD-Rを経由する位置に立つと光が3つに分かれる。");
+}
+document.getElementById("startBtn").onclick = start;
+document.getElementById("restartBtn").onclick = start;
+
+// build.json（キャッシュ対策つき）。読めなくても既定seedで遊べる。
+fetch("build.json", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(b => {
+    if (b) {
+      buildSeed = b.seed || buildSeed;
+      document.getElementById("build").textContent =
+        "Purrism — seed: " + b.seed + " / build: " + String(b.sha || "").slice(0, 7) + " / run: " + b.run + "（GitHub Actions で生成）";
+    } else document.getElementById("build").textContent = "Purrism — local build";
+    if (!S) { S = newGame(buildSeed); draw(); }
+  })
+  .catch(() => { document.getElementById("build").textContent = "Purrism — local build"; if (!S) { S = newGame(buildSeed); draw(); } });
+
+// 回帰テスト用フック
+window.__purrism = { newGame, step, pickUpgrade, getState: () => S, setState: s => { S = s; }, UPGRADES, RUN_TIME };
+</script>
+</body>
+</html>
