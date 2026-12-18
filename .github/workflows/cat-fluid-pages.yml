@@ -15,6 +15,7 @@ on:
     paths:
       - "games/cat-fluid/**"
       - "games/purrism/**"
+      - "games/layer-nyan/**"
       - ".github/workflows/cat-fluid-pages.yml"
 
 permissions:
@@ -40,6 +41,8 @@ jobs:
         run: node games/cat-fluid/regression.test.mjs
       - name: Regression test (Purrism)
         run: node games/purrism/regression.test.mjs
+      - name: Regression test (Layer Nyan)
+        run: node games/layer-nyan/regression.test.mjs
 
   deploy:
     needs: test
@@ -62,12 +65,14 @@ jobs:
         env:
           SEED_INPUT: ${{ inputs.seed }}
         run: |
-          mkdir -p _cat_fluid_site/purrism
+          mkdir -p _cat_fluid_site/purrism _cat_fluid_site/layer-nyan
           cp games/cat-fluid/index.html _cat_fluid_site/index.html
           cp games/purrism/index.html _cat_fluid_site/purrism/index.html
+          cp games/layer-nyan/index.html _cat_fluid_site/layer-nyan/index.html
           jq -n --arg seed "${SEED_INPUT:-cat}" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
             '{seed: $seed, sha: $sha, run: $run}' > _cat_fluid_site/build.json
           cp _cat_fluid_site/build.json _cat_fluid_site/purrism/build.json
+          cp _cat_fluid_site/build.json _cat_fluid_site/layer-nyan/build.json
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
