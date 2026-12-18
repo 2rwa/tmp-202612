@@ -82,7 +82,13 @@ function newGame(seedStr) {
   const rng = mulberry32(hashSeed(seedStr));
   const discs = [];
   for (let i = 0; i < 3; i++) {
-    discs.push({ x: 120 + rng() * (W - 240), y: 110 + rng() * (H - 220), r: 34 });
+    for (let tries = 0; tries < 60; tries++) {
+      const cand = { x: 120 + rng() * (W - 240), y: 110 + rng() * (H - 220), r: 34 };
+      const okDisc = discs.every(d => Math.hypot(d.x - cand.x, d.y - cand.y) > 170);
+      const okCenter = Math.hypot(W / 2 - cand.x, H / 2 - cand.y) > 120;
+      if (okDisc && okCenter) { discs.push(cand); break; }
+      if (tries === 59) discs.push(cand);
+    }
   }
   return {
     seed: seedStr, rng, t: 0, running: false, over: false, won: false,
@@ -159,8 +165,8 @@ function fireBeam() {
     [-spread, 0, spread].forEach((off, i) => {
       const ang = baseAng + off, len = 300;
       const ex = disc.x + Math.cos(ang) * len, ey = disc.y + Math.sin(ang) * len;
-      S.beams.push({ x1: S.player.x, y1: S.player.y, x2: disc.x, y2: disc.y, color: "#fff", ttl: 0.16 });
-      S.beams.push({ x1: disc.x, y1: disc.y, x2: ex, y2: ey, color: colors[i], ttl: 0.16 });
+      S.beams.push({ x1: S.player.x, y1: S.player.y, x2: disc.x, y2: disc.y, color: "#ffffff", ttl: 0.3 });
+      S.beams.push({ x1: disc.x, y1: disc.y, x2: ex, y2: ey, color: colors[i], ttl: 0.3 });
       for (const e of S.enemies) {
         if (e.dead) continue;
         const seg = distToSegment(e.x, e.y, disc.x, disc.y, ex, ey);
@@ -176,7 +182,7 @@ function fireBeam() {
       }
     });
   } else {
-    S.beams.push({ x1: S.player.x, y1: S.player.y, x2: target.x, y2: target.y, color: "#ffe9a8", ttl: 0.14 });
+    S.beams.push({ x1: S.player.x, y1: S.player.y, x2: target.x, y2: target.y, color: "#ffe9a8", ttl: 0.22 });
     damageEnemy(target, dmg, 0, 0);
   }
 }
@@ -222,6 +228,10 @@ function pickUpgrade(id) {
   }
   S.draft = null;
   document.getElementById("draft").style.display = "none";
+  if (!S.evolved || id !== "prism") {
+    const u = UPGRADES.find(x => x.id === id);
+    setMsg("取得：「" + (u ? u.name : id) + "」。逃げながら盤の射線を狙おう。");
+  }
   if (S.xp >= S.xpNext) gainXp(0);
 }
 
@@ -381,9 +391,9 @@ function draw() {
   }
   // ビーム
   for (const b of S.beams) {
-    ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.globalAlpha = Math.min(1, b.ttl * 6);
+    ctx.strokeStyle = b.color; ctx.lineWidth = 5; ctx.shadowColor = b.color; ctx.shadowBlur = 8; ctx.globalAlpha = Math.min(1, b.ttl * 6);
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.shadowBlur = 0;
   }
   // ゴロゴロ波
   for (const pu of S.pulses) {

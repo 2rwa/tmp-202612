@@ -186,6 +186,17 @@ check("AIプレイ: 180秒ランが最後まで進む（生存時間と進化を
   assert(s.t >= 100, "survived=" + s.t);
 });
 
+
+check("盤配置: どのseedでも盤同士が重ならない", () => {
+  for (const seed of ["cat", "dot-1", "a", "b", "c", "purr", "xyz"]) {
+    const s = G.newGame(seed);
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+      const d = Math.hypot(s.discs[i].x - s.discs[j].x, s.discs[i].y - s.discs[j].y);
+      assert(d > 150, seed + " disc distance=" + d);
+    }
+  }
+});
+
 check("HTML必須要素", () => {
   for (const needle of ["ゴロゴロ回折譚", "Purrism", "スタート", "やり直す", "DVD-R", "build.json", "no-store"]) {
     assert(html.includes(needle), needle);
