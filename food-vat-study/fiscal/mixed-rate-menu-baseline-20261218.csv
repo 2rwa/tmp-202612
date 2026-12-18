@@ -1,0 +1,9 @@
+observed_date_jst,geography,store_id,channel,menu_id,portion,display_net_yen,display_gross_yen,charged_gross_yen,receipt_rate_pct,source_type,source_url
+2026-12-18,ohsho_east_region,,dine_in,gyoza,6個,330,363,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,takeout,gyoza,6個,330,356,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,dine_in,ohsho-ramen,1人前,680,748,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,takeout,ohsho-ramen,1人前,680,734,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,dine_in,fried-rice,1人前,630,693,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,takeout,fried-rice,1人前,630,680,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,dine_in,tenshin-rice,1人前,670,737,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
+2026-12-18,ohsho_east_region,,takeout,tenshin-rice,1人前,670,723,,,regional_menu,https://www.ohsho.co.jp/menu/east/post.html
