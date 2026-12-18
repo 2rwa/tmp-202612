@@ -3,7 +3,7 @@
 | 日付（JST） | 段階 | 一次資料 |
 |---|---|---|
 | 2026-12-14 | 参議院本会議可決（126対117） | [投票結果](https://www.sangiin.go.jp/japanese/touhyoulist/222/222-1214-v001.htm) |
-| 2026-12-15 | 公布の閣議決定 | [閣議案件](https://www.kantei.go.jp/jp/kakugi/2026/kakugi-2026121501.html)（公布そのものとは別） |
+| 2026-12-15 | 公布の閣議決定 | [閣議案件](https://www.kantei.go.jp/jp/kakugi/2026/kakugi-2026121502.html)（公布そのものとは別） |
 | 2026-12-18 | 官報号外第273号で公布 | [官報の全体目次](https://www.kanpo.go.jp/20261218/20261218.fullcontents.html) |
 | 2027-04-01〜2029-03-31 | 対象飲食料品の税率8%→1%の適用期間 | [衆議院本会議・法案趣旨説明](https://www.shugiin.go.jp/Internet/itdb_kaigiroku.nsf/html/kaigiroku/000122220261020004.htm) |
 
