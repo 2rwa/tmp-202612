@@ -16,7 +16,7 @@ function check(name, cond, detail = "") {
   if (!cond) failures++;
 }
 
-function loadGame() {
+function loadGame({ fetchImpl } = {}) {
   const elements = {};
   const el = (id) => (elements[id] ??= {
     textContent: "", style: {}, classList: { toggle() {} },
@@ -26,11 +26,12 @@ function loadGame() {
     getBoundingClientRect: () => ({ left: 0, width: 520 }),
   });
   const timers = [];
+  const rafCallbacks = [];
   const sandbox = {
     document: { getElementById: el },
     window: { addEventListener() {} },
-    fetch: () => Promise.resolve({ ok: false }),
-    requestAnimationFrame: () => {},
+    fetch: fetchImpl ?? (() => Promise.resolve({ ok: false })),
+    requestAnimationFrame: (cb) => { rafCallbacks.push(cb); },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     console,
   };
@@ -44,7 +45,7 @@ function loadGame() {
       set pointerX(v) { pointerX = v; }, set purring(v) { purring = v; },
       set SEED(v) { SEED = v; },
     };`, sandbox);
-  return { api: sandbox.__api, elements, timers };
+  return { api: sandbox.__api, elements, timers, rafCallbacks };
 }
 
 // 箱の中心付近に振りながら注ぎ切り、ゴロゴロで均して静止させる自動プレイ
@@ -70,6 +71,21 @@ const tick = () => new Promise((r) => setImmediate(r));
   await tick(); await tick();
   check("起動してレベル1が始まる", api.box !== null && elements.lv.textContent === "1",
         "lv=" + elements.lv.textContent);
+}
+
+// --- 起動競合: build.json の fetch 完了前に rAF が回っても死なない ---
+// （ブラウザ実機テストで発見。初回フレームで box=null を踏んでループが止まっていた）
+{
+  const { rafCallbacks } = loadGame({ fetchImpl: () => new Promise(() => {}) });
+  let ok = true;
+  try {
+    for (let i = 0; i < 5; i++) {
+      const cb = rafCallbacks.shift();
+      if (!cb) { ok = false; break; }
+      cb();
+    }
+  } catch (e) { ok = false; }
+  check("fetch完了前のrAFで死なず再登録される", ok && rafCallbacks.length >= 1);
 }
 
 // --- seed 決定性: 同じ seed は同じ盤面、違う seed は違う盤面 ---

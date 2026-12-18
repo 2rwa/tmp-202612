@@ -330,7 +330,7 @@ function updateHud() {
 }
 
 function judge(auto) {
-  if (judged) return;
+  if (!box || judged) return;
   judged = true;
   const L = LEVELS[level];
   const f = fillRatio(), spill = spilled();
@@ -355,6 +355,8 @@ function judge(auto) {
 
 let frame = 0;
 function loop() {
+  // build.json の fetch 完了前は box が未初期化。初回フレームで死なないよう待つ
+  if (!box) { requestAnimationFrame(loop); return; }
   frame++;
   if (pouring && frame % 5 === 0) spawnCat();
   if (purring) {
@@ -391,7 +393,7 @@ for (const ev of ["pointerup", "pointerleave", "pointercancel"]) {
   purrBtn.addEventListener(ev, () => setPurring(false));
 }
 document.getElementById("judgeBtn").addEventListener("click", () => judge(false));
-document.getElementById("resetBtn").addEventListener("click", () => setupLevel(level));
+document.getElementById("resetBtn").addEventListener("click", () => { if (box) setupLevel(level); });
 window.addEventListener("keydown", e => {
   if (e.code === "Space") { e.preventDefault(); setPurring(true); }
   if (e.code === "ArrowLeft") pointerX = Math.max(30, pointerX - 18);
