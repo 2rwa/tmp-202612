@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>猫は流体か？ — Cat Fluid</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+    background: #f4ead8; color: #3a2e22;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100dvh; padding: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #211a13; color: #eadfc9; }
+    button { background: #3a2e22; color: #eadfc9; border-color: #6b573f; }
+    .panel { background: rgba(255,255,255,.06); }
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  .sub { font-size: 12.5px; opacity: .75; margin-bottom: 8px; text-align: center; }
+  #wrap { width: min(520px, 96vw); }
+  canvas {
+    width: 100%; aspect-ratio: 520 / 620; display: block;
+    background: linear-gradient(#fdf6e7, #f7e8c8);
+    border: 2px solid #b08d57; border-radius: 12px;
+    touch-action: none; cursor: crosshair;
+  }
+  @media (prefers-color-scheme: dark) {
+    canvas { background: linear-gradient(#2e251a, #241b12); border-color: #6b573f; }
+  }
+  .hud {
+    display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0;
+    font-size: 13px;
+  }
+  .panel {
+    background: rgba(0,0,0,.05); border-radius: 8px; padding: 6px 10px;
+    flex: 1 1 auto; text-align: center; min-width: 96px;
+  }
+  .panel b { font-size: 16px; }
+  .bar { height: 8px; background: rgba(0,0,0,.15); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; background: #e08a3c; width: 0%; transition: width .15s; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    flex: 1 1 auto; padding: 11px 8px; font-size: 15px; font-weight: 600;
+    border: 2px solid #b08d57; border-radius: 10px; background: #fff8ea;
+    color: #3a2e22; cursor: pointer; user-select: none; touch-action: none;
+  }
+  button:active, button.on { background: #f2c879; }
+  #msg { min-height: 44px; font-size: 14.5px; line-height: 1.45; margin: 8px 2px; }
+  .foot { font-size: 11.5px; opacity: .6; margin-top: 4px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>🐈 猫は流体か？</h1>
+  <div class="sub">猫を箱に流し込んで、目標ラインまで満たそう。<br>
+  押してる間だけ猫が出る。ゴロゴロ（26Hz）で振動流動化すると、猫はよく流れる。</div>
+
+  <canvas id="cv" width="520" height="620"></canvas>
+
+  <div class="hud">
+    <div class="panel">レベル <b id="lv">1</b> / 3</div>
+    <div class="panel">残り猫 <b id="left">0</b> 匹</div>
+    <div class="panel">充填率 <b id="fill">0%</b>
+      <div class="bar"><div id="fillbar"></div></div>
+    </div>
+    <div class="panel">ゴロゴロ残量 <b id="purr">100%</b>
+      <div class="bar"><div id="purrbar" style="background:#7a9e43"></div></div>
+    </div>
+    <div class="panel">デボラ数 De <b id="de">—</b></div>
+  </div>
+
+  <div class="btns">
+    <button id="purrBtn">ゴロゴロ（長押し）</button>
+    <button id="judgeBtn">判定する</button>
+    <button id="resetBtn">やり直す</button>
+  </div>
+
+  <div id="msg">マウス／指を動かして猫の位置を決め、押してる間だけ猫を注ごう。</div>
+  <div class="foot" id="buildinfo">Cat Fluid — シロ × dot 連携実験（tmp-202612）</div>
+</div>
+
+<script>
+"use strict";
+// ---- seed (Actions が build.json に注入する。無ければ既定値) ----
+let SEED = "cat";
+function hashSeed(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const FLOOR = H - 36;
+
+const LEVELS = [
+  { name: "洗面台サイズの箱", boxW: 300, boxH: 170, budget: 112, target: 0.82, obstacle: null },
+  { name: "細くて深い箱",     boxW: 190, boxH: 250, budget: 100, target: 0.82, obstacle: null },
+  { name: "障害物つきの箱",   boxW: 330, boxH: 190, budget: 132, target: 0.80,
+    obstacle: { w: 90, h: 26, dy: 120 } },
+];
+const CAT_R = 11;               // 猫1匹の半径(px)
+const CAT_AREA = Math.PI * CAT_R * CAT_R / 0.95; // 柔らかい猫の詰まり込みの実効面積（見た目の高さと充填率を一致させる）
+
+let level = 0, cats = [], budget = 0, purrEnergy = 1, purring = false;
+let pouring = false, pointerX = W / 2, judged = false, settleTimer = 0;
+let box = null, rng = mulberry32(1);
+const COLORS = ["#e8a04c", "#d97f36", "#f2c879", "#c96f2e", "#e5b567", "#b85c28"];
+
+function setupLevel(lv) {
+  level = lv;
+  rng = mulberry32(hashSeed(SEED + ":" + lv));
+  const L = LEVELS[lv];
+  const jitter = (rng() - 0.5) * 60;
+  box = {
+    x: Math.max(16, Math.min(W - L.boxW - 16, (W - L.boxW) / 2 + jitter)),
+    w: L.boxW, h: L.boxH,
+    top: FLOOR - L.boxH,
+    wall: 10,
+    obstacle: L.obstacle ? {
+      x: 0, y: FLOOR - L.obstacle.dy, w: L.obstacle.w, h: L.obstacle.h,
+    } : null,
+  };
+  if (box.obstacle) {
+    box.obstacle.x = box.x + (box.w - box.obstacle.w) / 2 + (rng() - 0.5) * 80;
+  }
+  cats = [];
+  budget = L.budget;
+  purrEnergy = 1;
+  judged = false;
+  settleTimer = 0;
+  document.getElementById("lv").textContent = String(lv + 1);
+  setMsg("レベル" + (lv + 1) + "「" + L.name + "」。目標は充填率 " +
+         Math.round(L.target * 100) + "%。猫は " + L.budget + " 匹まで。");
+  updateHud();
+}
+
+function setMsg(s) { document.getElementById("msg").textContent = s; }
+
+function spawnCat() {
+  if (budget <= 0 || judged) return;
+  budget--;
+  cats.push({
+    x: pointerX + (rng() - 0.5) * 14,
+    y: 64,
+    vx: (rng() - 0.5) * 0.6,
+    vy: 0.6,
+    r: CAT_R * (0.9 + rng() * 0.2),
+    c: COLORS[Math.floor(rng() * COLORS.length)],
+    ear: rng() * Math.PI * 2,
+  });
+}
+
+function insideBox(c) {
+  return c.x > box.x + box.wall && c.x < box.x + box.w - box.wall &&
+         c.y > box.top && c.y < FLOOR;
+}
+function fillRatio() {
+  const innerArea = (box.w - box.wall * 2) * box.h;
+  let n = 0;
+  for (const c of cats) if (insideBox(c)) n++;
+  return Math.min(1.15, (n * CAT_AREA) / innerArea);
+}
+function spilled() {
+  let n = 0;
+  for (const c of cats) if (!insideBox(c) && c.y > box.top) n++;
+  return n;
+}
+
+function step() {
+  const damp = purring ? 0.99 : 0.955;
+  const fric = purring ? 0.92 : 0.62;   // 接触時の摩擦。ゴロゴロで滑る
+  for (const c of cats) {
+    c.vy += 0.3;
+    if (purring) {                       // 26Hz振動のつもりの微振動
+      c.vx += (Math.random() - 0.5) * 0.55;
+      c.vy -= Math.random() * 0.18;
+    }
+    c.vx *= damp; c.vy *= damp;
+    // 速度キャップ（落下で跳ねて箱から飛び出すのを防ぐ）
+    c.vy = Math.max(-6, Math.min(7, c.vy));
+    c.vx = Math.max(-5, Math.min(5, c.vx));
+    // 低速時は強く減衰させて静止させる
+    if (Math.abs(c.vx) < 0.35 && Math.abs(c.vy) < 0.6) { c.vx *= 0.82; c.vy *= 0.82; }
+    c.x += c.vx; c.y += c.vy;
+
+    // 床
+    if (c.y > FLOOR - c.r) { c.y = FLOOR - c.r; c.vy *= -0.05; c.vx *= fric; }
+    // 画面端
+    if (c.x < c.r) { c.x = c.r; c.vx *= -0.15; }
+    if (c.x > W - c.r) { c.x = W - c.r; c.vx *= -0.15; }
+
+    // 箱の壁（左右の縦壁を矩形として扱う）
+    for (const wx of [box.x, box.x + box.w - box.wall]) {
+      if (c.x + c.r > wx && c.x - c.r < wx + box.wall &&
+          c.y + c.r > box.top && c.y - c.r < FLOOR) {
+        if (c.y < box.top + 6 && c.vy > 0 && Math.abs(c.x - (wx + box.wall / 2)) < box.wall) {
+          c.y = box.top - c.r; c.vy *= -0.05; c.vx *= fric; // 壁の天面に乗る
+        } else if (c.x < wx + box.wall / 2) {
+          c.x = wx - c.r; c.vx *= -0.1; c.vy *= fric;
+        } else {
+          c.x = wx + box.wall + c.r; c.vx *= -0.1; c.vy *= fric;
+        }
+      }
+    }
+    // 障害物
+    const o = box.obstacle;
+    if (o && c.x + c.r > o.x && c.x - c.r < o.x + o.w &&
+        c.y + c.r > o.y && c.y - c.r < o.y + o.h) {
+      const pushUp = (c.y + c.r) - o.y;
+      const pushDown = (o.y + o.h) - (c.y - c.r);
+      if (pushUp < pushDown) { c.y = o.y - c.r; c.vy *= -0.05; c.vx *= fric; }
+      else { c.y = o.y + o.h + c.r; c.vy = Math.abs(c.vy) * 0.2; }
+    }
+  }
+  // 猫同士（O(n^2)、最大170匹なので十分速い）
+  for (let i = 0; i < cats.length; i++) {
+    for (let j = i + 1; j < cats.length; j++) {
+      const a = cats[i], b = cats[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      const min = a.r + b.r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 0.01 && d2 < min * min) {
+        const d = Math.sqrt(d2), push = (min - d) / d * 0.32;
+        dx *= push; dy *= push;
+        a.x -= dx; a.y -= dy; b.x += dx; b.y += dy;
+        const rvx = (b.vx - a.vx) * 0.45, rvy = (b.vy - a.vy) * 0.45;
+        a.vx += rvx; a.vy += rvy; b.vx -= rvx; b.vy -= rvy;
+        // 接触減衰：積み重なった猫の落下速度を殺して静止させる
+        a.vy *= 0.88; b.vy *= 0.88; a.vx *= 0.94; b.vx *= 0.94;
+      }
+    }
+  }
+}
+
+function avgSpeed() {
+  if (!cats.length) return 0;
+  let s = 0;
+  for (const c of cats) s += Math.hypot(c.vx, c.vy);
+  return s / cats.length;
+}
+
+function drawCat(c) {
+  ctx.fillStyle = c.c;
+  // 耳
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(c.x + s * c.r * 0.75, c.y - c.r * 0.55);
+    ctx.lineTo(c.x + s * c.r * 0.95, c.y - c.r * 1.25);
+    ctx.lineTo(c.x + s * c.r * 0.25, c.y - c.r * 0.9);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+  // 目（閉じ目 = 液体状態）
+  ctx.strokeStyle = "rgba(58,46,34,.75)"; ctx.lineWidth = 1.6;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(c.x + s * c.r * 0.38, c.y - c.r * 0.1, c.r * 0.2, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  }
+  // 口
+  ctx.beginPath();
+  ctx.arc(c.x, c.y + c.r * 0.32, c.r * 0.18, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // 床
+  ctx.fillStyle = "#c9a36a";
+  ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  // 目標ライン
+  const L = LEVELS[level];
+  const targetY = FLOOR - box.h * L.target;
+  ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(box.x - 14, targetY); ctx.lineTo(box.x + box.w + 14, targetY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#c0392b"; ctx.font = "bold 12px sans-serif";
+  ctx.fillText("目標 " + Math.round(L.target * 100) + "%", box.x + box.w + 18 > W - 62 ? box.x - 58 : box.x + box.w + 18, targetY + 4);
+  // 箱（段ボール）
+  ctx.fillStyle = "#b98a4e";
+  ctx.fillRect(box.x, box.top, box.wall, box.h);
+  ctx.fillRect(box.x + box.w - box.wall, box.top, box.wall, box.h);
+  ctx.fillRect(box.x, FLOOR - 6, box.w, 6);
+  ctx.fillStyle = "rgba(0,0,0,.12)";
+  ctx.fillRect(box.x + box.wall, box.top, box.w - box.wall * 2, 4);
+  // 障害物
+  if (box.obstacle) {
+    ctx.fillStyle = "#8a6a3b";
+    ctx.fillRect(box.obstacle.x, box.obstacle.y, box.obstacle.w, box.obstacle.h);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "11px sans-serif";
+    ctx.fillText("本", box.obstacle.x + box.obstacle.w / 2 - 6, box.obstacle.y + 17);
+  }
+  // 猫たち
+  for (const c of cats) drawCat(c);
+  // 注ぎ口の猫（大きいやつ）
+  const big = { x: pointerX, y: 40, r: 26, c: "#e8a04c" };
+  drawCat(big);
+  ctx.fillStyle = "rgba(58,46,34,.55)"; ctx.font = "11px sans-serif";
+  ctx.fillText(pouring ? "注ぎ中…" : "押すと猫が出る", pointerX - 34, 84);
+  if (purring) {
+    ctx.fillStyle = "rgba(122,158,67,.9)"; ctx.font = "bold 15px sans-serif";
+    ctx.fillText("ゴロゴロゴロ… 26Hz", 14, 26);
+  }
+}
+
+function updateHud() {
+  document.getElementById("left").textContent = String(budget);
+  const f = fillRatio();
+  document.getElementById("fill").textContent = Math.round(f * 100) + "%";
+  document.getElementById("fillbar").style.width = Math.min(100, f * 100) + "%";
+  document.getElementById("purr").textContent = Math.round(purrEnergy * 100) + "%";
+  document.getElementById("purrbar").style.width = (purrEnergy * 100) + "%";
+  // デボラ数 De = 緩和時間 τ / 観測時間 T のつもり。よく動くほど液体寄りで小さい
+  const v = avgSpeed();
+  document.getElementById("de").textContent =
+    cats.length === 0 ? "—" : (v > 1.2 ? "0.01（液体）" : v > 0.35 ? "0.3（粘弾性）" : "10（固体）");
+}
+
+function judge(auto) {
+  if (judged) return;
+  judged = true;
+  const L = LEVELS[level];
+  const f = fillRatio(), spill = spilled();
+  const ok = f >= L.target;
+  let text;
+  if (ok && spill <= 3) text = "完璧。猫は容器の形に完全に従った。De は小さい。液体認定。";
+  else if (ok) text = "目標達成。ただし " + spill + " 匹が箱の外で固体として振る舞っている。";
+  else if (f >= L.target - 0.12) text = "惜しい。あと少しで液体だった。ゴロゴロで均すと届いたかも。";
+  else text = "まだ固体。猫は箱に入るかどうか、自分で決めている。";
+  text += "（充填率 " + Math.round(f * 100) + "% / こぼれ " + spill + " 匹" +
+          (auto ? " / 自動判定" : "") + "）";
+  if (ok && level < LEVELS.length - 1) {
+    setMsg(text + " 3秒後に次のレベルへ。");
+    setTimeout(() => setupLevel(level + 1), 3000);
+  } else if (ok) {
+    setMsg(text + " 全レベル制覇。結論：猫は、入ると決めた後だけ液体。");
+  } else {
+    setMsg(text + " 「やり直す」で再挑戦。");
+  }
+  updateHud();
+}
+
+let frame = 0;
+function loop() {
+  frame++;
+  if (pouring && frame % 5 === 0) spawnCat();
+  if (purring) {
+    purrEnergy = Math.max(0, purrEnergy - 0.0016);
+    if (purrEnergy <= 0) setPurring(false);
+  }
+  step(); step();
+  draw();
+  if (frame % 6 === 0) updateHud();
+  // 猫を使い切って落ち着いたら自動判定
+  if (!judged && budget === 0 && cats.length > 0 && avgSpeed() < 0.3) {
+    if (++settleTimer > 90) judge(true);
+  } else settleTimer = 0;
+  requestAnimationFrame(loop);
+}
+
+// ---- 入力 ----
+function pointerPos(e) {
+  const r = cv.getBoundingClientRect();
+  pointerX = Math.max(30, Math.min(W - 30, (e.clientX - r.left) / r.width * W));
+}
+cv.addEventListener("pointerdown", e => { pointerPos(e); pouring = true; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", pointerPos);
+for (const ev of ["pointerup", "pointercancel"]) {
+  cv.addEventListener(ev, () => { pouring = false; });
+}
+const purrBtn = document.getElementById("purrBtn");
+function setPurring(on) {
+  purring = on && purrEnergy > 0 && !judged;
+  purrBtn.classList.toggle("on", purring);
+}
+purrBtn.addEventListener("pointerdown", e => { e.preventDefault(); setPurring(true); });
+for (const ev of ["pointerup", "pointerleave", "pointercancel"]) {
+  purrBtn.addEventListener(ev, () => setPurring(false));
+}
+document.getElementById("judgeBtn").addEventListener("click", () => judge(false));
+document.getElementById("resetBtn").addEventListener("click", () => setupLevel(level));
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); setPurring(true); }
+  if (e.code === "ArrowLeft") pointerX = Math.max(30, pointerX - 18);
+  if (e.code === "ArrowRight") pointerX = Math.min(W - 30, pointerX + 18);
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") setPurring(false); });
+
+// ---- 起動（build.json があれば seed とビルド情報を反映） ----
+fetch("build.json").then(r => r.ok ? r.json() : null).then(b => {
+  if (b && b.seed) {
+    SEED = String(b.seed);
+    document.getElementById("buildinfo").textContent =
+      "Cat Fluid — seed: " + SEED + " / build: " + (b.sha || "?").slice(0, 7) +
+      " / run: " + (b.run || "?") + "（GitHub Actions で生成）";
+  }
+  setupLevel(0);
+}).catch(() => setupLevel(0));
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

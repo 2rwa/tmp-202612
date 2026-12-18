@@ -1,0 +1,57 @@
+name: Cat Fluid Pages
+
+# シロがゲームと workflow を置き、dot が workflow_dispatch で呼び出す連携実験。
+# seed を変えて実行すると、箱の位置などが変わった別盤面で公開される。
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "盤面シード（文字列）"
+        required: false
+        default: "cat"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "games/cat-fluid/**"
+      - ".github/workflows/cat-fluid-pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Inject build info (seed / sha / run)
+        env:
+          SEED_INPUT: ${{ inputs.seed }}
+        run: |
+          mkdir -p _cat_fluid_site
+          cp games/cat-fluid/index.html _cat_fluid_site/index.html
+          jq -n --arg seed "${SEED_INPUT:-cat}" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+            '{seed: $seed, sha: $sha, run: $run}' > _cat_fluid_site/build.json
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _cat_fluid_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
