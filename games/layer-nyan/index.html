@@ -54,7 +54,7 @@ function newGame(seed){
   const rng = mulberry32(hashSeed(String(seed||"cat")));
   const s = {
     seed:String(seed||"cat"), rng, t:0, over:false, won:false, started:false,
-    player:{x:W/2,y:H-90,r:6,invuln:0,shotCd:0,shotLv:1},
+    player:{x:W/2,y:H-90,r:5,invuln:0,shotCd:0,shotLv:1},
     lives:3, score:0, kills:0, lockSlots:5, locks:[], lockCd:0,
     gauge:100, missilesFired:0, lasersFired:0, bestChain:0, volleys:0,
     enemies:[], bullets:[], ebullets:[], lasers:[], missiles:[], smoke:[], parts:[], items:[], texts:[],
@@ -231,8 +231,8 @@ function step(s,dt){
     if(e.kind==="carrier") e.x+=Math.sin(e.age*0.7+e.phase)*26*dt;
     if(e.layer==="fg"||e.kind==="turret"){
       e.fireCd-=dt;
-      if(e.fireCd<=0&&e.y>10&&e.y<p.y-40){ e.fireCd=e.kind==="turret"?2.6:2.2+s.rng()*1.4;
-        const a=Math.atan2(p.y-e.y,p.x-e.x), spd=e.kind==="turret"?135:165;
+      if(e.fireCd<=0&&e.y>10&&e.y<p.y-40){ e.fireCd=(e.kind==="turret"?2.6:2.2+s.rng()*1.4)+(s.area===1?0.8:0);
+        const a=Math.atan2(p.y-e.y,p.x-e.x), spd=(e.kind==="turret"?135:165)*(s.area===1?0.82:1);
         s.ebullets.push({x:e.x,y:e.y+10,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:5}); }
     }
     if(e.y>H+50){ e.dead=true; e.escaped=true; s.locks=s.locks.filter(l=>l.enemy!==e); }
