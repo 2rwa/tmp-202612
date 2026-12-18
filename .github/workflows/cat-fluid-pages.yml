@@ -1,6 +1,6 @@
 name: Cat Fluid Pages
 
-# シロがゲームと workflow を置き、dot が workflow_dispatch で呼び出す連携実験。
+# シロがゲームと workflow を置き、dot が workflow_dispatch で呼び出す連携実験。push でも回帰テスト成功後に公開する。
 # seed を変えて実行すると、箱の位置などが変わった別盤面で公開される。
 on:
   workflow_dispatch:
@@ -18,15 +18,32 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Regression test
+        run: node games/cat-fluid/regression.test.mjs
+
   deploy:
+    needs: test
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
