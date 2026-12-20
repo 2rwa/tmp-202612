@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Audio Scope | Wasm 音声解析</title>
+<link rel="icon" href="data:,">
+<style>
+:root{font-family:system-ui,sans-serif;color:#e5f2ff;background:#0b1220;color-scheme:dark}
+*{box-sizing:border-box} body{margin:0} main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,44px)}
+header p,.muted,footer{color:#a9bdd1} h1{font-size:clamp(2rem,8vw,3.5rem);margin:8px 0}
+h2{font-size:1.1rem;margin:0 0 .7rem}.tag{color:#72e9c6;letter-spacing:.15em;font-size:.8rem}
+.controls,.card{background:#131e31;border:1px solid #2a3c55;border-radius:14px;padding:16px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+button,select,input::file-selector-button{background:#1c3650;color:#f4faff;border:1px solid #52768d;padding:9px 13px;border-radius:8px;font:inherit}
+button:not(:disabled){cursor:pointer} button:disabled{opacity:.55}
+input[type=file]{max-width:100%}input[type=range]{width:min(100%,450px);accent-color:#6bebc9}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:0}
+dt{font-size:.8rem;color:#b8c9da}dd{margin:4px 0 0;font-size:1.35rem;font-variant-numeric:tabular-nums;color:#83f1d2}
+canvas{width:100%;height:190px;display:block;background:#0b1424;border-radius:8px}
+#status{min-height:1.5em}.bad{color:#ffadb0}a{color:#8ddbff}.detail{font-variant-numeric:tabular-nums}
+</style>
+<script type="module" src="app.js"></script>
+</head>
+<body><main>
+<header><div class="tag">WEBASSEMBLY SIGNAL LAB</div><h1>Audio Scope</h1><p>音声をアップロードせず、ブラウザ内で波形と周波数を調べます。</p></header>
+<section class="controls" aria-label="入力">
+<div class="row"><button id="demo" disabled>440 Hz テスト音を解析</button><label>音声ファイル <input id="file" type="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a" disabled></label></div>
+<p id="status" role="status">Wasm を読み込み中…</p>
+<div class="row"><label>チャンネル <select id="channel" disabled></select></label><label for="pos">解析位置</label><input id="pos" type="range" min="0" max="0" value="0" step="1" disabled></div>
+<p id="detail" class="muted detail">入力未選択</p>
+</section>
+<section class="card" aria-label="解析結果"><dl>
+<div><dt>RMS</dt><dd id="rms">—</dd></div><div><dt>ピーク</dt><dd id="peak">—</dd></div>
+<div><dt>支配的周波数</dt><dd id="dominant">—</dd></div><div><dt>スペクトル重心</dt><dd id="centroid">—</dd></div>
+</dl></section>
+<section class="card"><h2>波形</h2><canvas id="wave" role="img" aria-label="時間と振幅の波形グラフ"></canvas></section>
+<section class="card"><h2>FFTスペクトル</h2><canvas id="spectrum" role="img" aria-label="周波数と振幅のスペクトルグラフ"></canvas><p class="muted">20 Hz 付近からナイキスト周波数まで対数表示。FFTは4096点、Hann窓。支配的周波数はピッチとは限りません。</p></section>
+<footer><a href="../">Cat Fluid</a> · <a href="../purrism/">Purrism</a> · <a href="../layer-nyan/">Layer Nyan</a> · <a href="https://github.com/2rwa/tmp-202612/tree/main/tools/audio-scope">ソースと使い方</a></footer>
+</main></body></html>

@@ -16,6 +16,7 @@ on:
       - "games/cat-fluid/**"
       - "games/purrism/**"
       - "games/layer-nyan/**"
+      - "tools/audio-scope/**"
       - ".github/workflows/cat-fluid-pages.yml"
 
 permissions:
@@ -27,7 +28,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,6 +45,41 @@ jobs:
       - name: Regression test (Layer Nyan)
         run: node games/layer-nyan/regression.test.mjs
 
+      - name: Ensure LLVM WebAssembly linker
+        run: |
+          if ! command -v wasm-ld-18 >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends lld-18
+          fi
+      - name: Build and check reproducible Wasm
+        run: |
+          CC_WASM=clang-18 bash tools/audio-scope/build.sh
+          cp tools/audio-scope/analyzer.wasm "$RUNNER_TEMP/analyzer.wasm"
+          CC_WASM=clang-18 bash tools/audio-scope/build.sh
+          cmp "$RUNNER_TEMP/analyzer.wasm" tools/audio-scope/analyzer.wasm
+          wc -c tools/audio-scope/analyzer.wasm
+      - name: Test Wasm audio analyzer
+        run: node --test tools/audio-scope/analyzer.test.mjs
+
+      - name: Inject build info (seed / sha / run)
+        env:
+          SEED_INPUT: ${{ inputs.seed }}
+        run: |
+          mkdir -p _cat_fluid_site/purrism _cat_fluid_site/layer-nyan _cat_fluid_site/audio-scope
+          cp games/cat-fluid/index.html _cat_fluid_site/index.html
+          cp games/purrism/index.html _cat_fluid_site/purrism/index.html
+          cp games/layer-nyan/index.html _cat_fluid_site/layer-nyan/index.html
+          cp tools/audio-scope/{index.html,app.js,analyzer.wasm} _cat_fluid_site/audio-scope/
+          jq -n --arg seed "${SEED_INPUT:-cat}" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+            '{seed: $seed, sha: $sha, run: $run}' > _cat_fluid_site/build.json
+          cp _cat_fluid_site/build.json _cat_fluid_site/purrism/build.json
+          cp _cat_fluid_site/build.json _cat_fluid_site/layer-nyan/build.json
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _cat_fluid_site
+
   deploy:
     needs: test
     permissions:
@@ -57,27 +93,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - name: Configure Pages
         uses: actions/configure-pages@v6
-
-      - name: Inject build info (seed / sha / run)
-        env:
-          SEED_INPUT: ${{ inputs.seed }}
-        run: |
-          mkdir -p _cat_fluid_site/purrism _cat_fluid_site/layer-nyan
-          cp games/cat-fluid/index.html _cat_fluid_site/index.html
-          cp games/purrism/index.html _cat_fluid_site/purrism/index.html
-          cp games/layer-nyan/index.html _cat_fluid_site/layer-nyan/index.html
-          jq -n --arg seed "${SEED_INPUT:-cat}" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
-            '{seed: $seed, sha: $sha, run: $run}' > _cat_fluid_site/build.json
-          cp _cat_fluid_site/build.json _cat_fluid_site/purrism/build.json
-          cp _cat_fluid_site/build.json _cat_fluid_site/layer-nyan/build.json
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: _cat_fluid_site
 
       - name: Deploy to GitHub Pages
         id: deployment
